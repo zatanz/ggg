@@ -8,6 +8,19 @@
   </script>
   <style>.hub-loading .wrap{visibility:hidden}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>
+  // Both textured surfaces are visible in the mobile route before scrolling.
+  if (matchMedia("(max-width: 700px)").matches && (!location.hash || location.hash === "#route")) {
+    for (const asset of ["stone-texture.webp", "parchment-texture.webp"]) {
+      const texture = document.createElement("link");
+      texture.rel = "preload";
+      texture.as = "image";
+      texture.href = "./assets/vd001-r2/" + asset;
+      texture.fetchPriority = "high";
+      document.head.append(texture);
+    }
+  }
+</script>
   <meta name="theme-color" content="#141918">
   <meta name="description" content="สมุดบันทึก Achievement ของ Path of Exile: บทสนทนา NPC, Lore, Waypoint และเควสต์รอง ตรวจสิ่งที่ยังไม่ได้เก็บได้ในหน้าเดียว">
   <title>PoE Achievement Companion | All Ears · Lore · Waypoints · Quests</title>
@@ -80,10 +93,18 @@
     @media(max-width:720px){.wrap{padding:20px 13px 60px}.panel{padding:15px}.stats{grid-template-columns:1fr}.toolbar{top:0}.ctrls>*{flex-grow:1}.toolbar select{flex:1}.headlinks{gap:12px}}
     @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
   </style>
+<link rel="preload" href="./fonts/Cinzel-700.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="./fonts/NotoSansThai-400.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="./fonts/NotoSansThai-700.ttf" as="font" type="font/ttf" crossorigin>
+
 <link rel="stylesheet" href="./hub.css">
 <link rel="stylesheet" href="./campaign.css">
+<link rel="stylesheet" href="./vd001-journal.css">
+<meta name="poe-revision" content="r11-stable">
 </head>
 <body>
+
+
 <div class="wrap">
   <header>
     <div class="kicker">PATH OF EXILE · WRAECLAST</div>
@@ -91,7 +112,7 @@
     <p>ฟังบทสนทนา NPC, สำรวจ Lore, เปิด Waypoint และทำเควสต์รอง ระหว่างเดินทางใน Wraeclast · เลือก Act แล้วทำเครื่องหมายเมื่อเก็บในเกมแล้ว</p>
     <div class="headlinks"><a href="./walkthrough.html">Step-by-Step Preview (แบบเดิม)</a><a href="https://www.poewiki.net/wiki/Guide:All_Ears_achievement" target="_blank" rel="noopener noreferrer">คู่มือ PoE Wiki</a><a href="https://github.com/zatanz/ggg/tree/master/poe-all-ears" target="_blank" rel="noopener noreferrer">ซอร์สโค้ด / แจ้งปัญหา</a></div>
   </header>
-  <section class="panel" aria-label="เลือกแพตช์"><h2 class="panel-title">เวอร์ชันเกม / แพตช์</h2><div class="ctrls"><label class="sr" for="patch">เลือกแพตช์</label><select id="patch"></select><span id="patchStatus" class="pill"></span></div><p id="patchNotice" class="minor" role="status"></p></section>
+  <section class="panel" aria-label="เลือกแพตช์"><h2 class="panel-title">เวอร์ชันเกม / แพตช์</h2><div class="ctrls"><label class="sr" for="patch">เลือกแพตช์</label><select id="patch"></select><span id="patchStatus" class="pill"></span></div><div id="patchNotice" class="minor" role="status"></div></section>
   <section class="panel" aria-label="เลือกตัวละคร">
     <h2 class="panel-title">ตัวละครของคุณ</h2>
     <div class="ctrls">
@@ -109,19 +130,19 @@
       <input type="file" id="file" accept="application/json,.json" hidden>
     </div>
   </section>
-  <section class="panel" style="margin-top:13px" aria-label="ความคืบหน้า">
+  <section class="panel" id="legacyProgressPanel" style="margin-top:13px" aria-label="ความคืบหน้า">
     <div class="stats">
-      <div><div class="panel-title">ความคืบหน้า · <span id="currentName"></span></div><div class="big"><span id="progress">0</span> <small>/ 484</small></div><div class="track" role="progressbar" aria-label="ความคืบหน้าทั้งหมด" aria-valuemin="0" aria-valuemax="484" aria-valuenow="0" id="progressBar"><div id="bar" class="fill"></div></div></div>
+      <div><div class="panel-title"><span id="legacyProgressLabel">ความคืบหน้า</span> · <span id="currentName"></span></div><div class="big"><span id="progress">0</span> <small>/ 484</small></div><div class="track" role="progressbar" aria-label="ความคืบหน้าทั้งหมด" aria-valuemin="0" aria-valuemax="484" aria-valuenow="0" id="progressBar"><div id="bar" class="fill"></div></div></div>
       <div><span id="pct" class="pill">0%</span></div>
     </div>
     <div class="tips"><strong>สถานะข้อมูล:</strong> คู่มือแนะนำเส้นทาง Act 1–10 มีภาษาไทยและอังกฤษแล้ว แต่ยังไม่ได้ยืนยันกับตัวเกมแพตช์ 3.30 ตรวจเงื่อนไขบทสนทนาที่พลาดได้กับ <a href="https://www.poewiki.net/wiki/Guide:All_Ears_achievement" target="_blank" rel="noopener noreferrer">PoE Wiki</a> ก่อนเดินเควสต์ต่อ <strong>สำคัญ:</strong> All Ears ต้องทำกับตัวละครเดียว และต้องระวังทางเลือกที่เปลี่ยนบทสนทนา เช่น Act 2 Bandits, Act 3 Clarissa และ Act 9 Sekhema Feather</div>
   </section>
-  <div class="toolbar" aria-label="ค้นหาและกรอง">
+  <div class="toolbar" id="legacyToolbar" aria-label="ค้นหาและกรอง">
     <div class="toolbar-inner">
       <label class="sr" for="act">เลือก Act</label>
       <select id="act"><option value="all">ทุก Act</option></select>
       <label class="sr" for="search">ค้นหาบทสนทนา</label>
-      <input type="search" id="search" placeholder="ค้นหา NPC, หัวข้อ หรือเงื่อนไข…" autocomplete="off">
+      <input type="search" id="search" placeholder="ค้นหา…" aria-label="ค้นหาชื่อ NPC หรือหัวข้อ" autocomplete="off">
       <div class="seg" aria-label="กรองสถานะ">
         <button data-status="all" aria-pressed="true">ทั้งหมด</button>
         <button data-status="pending" aria-pressed="false">ยังไม่ติ๊ก</button>
@@ -165,6 +186,7 @@
 <script src="./steam-act8.js"></script>
 <script src="./steam-act9.js"></script>
 <script src="./steam-act10.js"></script>
+<script src="./visit-plan.js"></script>
 <script src="./route-bindings.js"></script>
 <script src="./special-lore-guide.js"></script>
 <script src="./workbook-warnings.js"></script>
@@ -209,18 +231,58 @@
   function el(tag,cls,text){var n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
   function toast(msg){var t=byId("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("show");},3300);}
   function isWarning(x){return Boolean(wikiMeta.get(x.id)?.before)||/DO NOT|BEFORE|WITHOUT|After killing|After getting|After completing|After first|quest|first talking|After giving/i.test(x.note)||/\(!\)|\[!\]/.test(x.dialog);}
-  function renderChar(){var s=byId("character"),c=current();s.replaceChildren();state.characters.forEach(function(p){var o=el("option",null,p.name);o.value=p.id;s.appendChild(o);});s.value=c.id;byId("currentName").textContent=c.name;}
+  function renderChar(){var s=byId("character"),c=current();s.replaceChildren();state.characters.forEach(function(p){var o=el("option",null,p.name);o.value=p.id;s.appendChild(o);});s.value=c.id;s.title=c.name;byId("currentName").textContent=c.name;}
   function renderProgress(){var count=current().checked.length;byId("progress").textContent=count;byId("pct").textContent=(count*100/484).toFixed(1)+"%";byId("bar").style.width=(count/484*100)+"%";byId("progressBar").setAttribute("aria-valuenow",String(count));}
-  function renderItems(){var c=current(),checked=new Set(c.checked),q=searchText.toLowerCase(),selected=items.filter(function(x){if(actFilter!=="all"&&String(x.act)!==actFilter)return false;if(status==="pending"&&checked.has(x.id))return false;if(status==="done"&&!checked.has(x.id))return false;if(status==="warning"&&!isWarning(x))return false;if(q&&[String(x.id),x.npc,x.dialog,x.note].join(" ").toLowerCase().indexOf(q)<0)return false;return true;});var acts=new Map();selected.forEach(function(x){if(!acts.has(x.act))acts.set(x.act,[]);acts.get(x.act).push(x);});root.replaceChildren();if(!selected.length){root.appendChild(el("div","empty","ไม่พบรายการที่ตรงกับการค้นหา / ตัวกรอง"));return;}acts.forEach(function(rows,a){var head=el("div","actline");head.appendChild(el("h2",null,"Act "+a));var total=items.filter(function(x){return x.act===a;}).length;var done=items.filter(function(x){return x.act===a&&checked.has(x.id);}).length;head.appendChild(el("span","pill",done+" / "+total+" · แสดง "+rows.length));root.appendChild(head);var list=el("div","list");rows.forEach(function(x){var done=checked.has(x.id), card=el("label","entry"+(done?" done":"")),check=el("input");check.type="checkbox";check.checked=done;check.setAttribute("aria-label","บทสนทนา "+x.id+" "+x.npc.replace(/^Lily Roth/,"Lilly Roth")+" "+x.dialog);check.addEventListener("change",function(){var o=current(),previousChecked=o.checked.slice();if(check.checked&&!o.checked.includes(x.id))o.checked.push(x.id);if(!check.checked)o.checked=o.checked.filter(function(n){return n!==x.id;});o.checked.sort(function(a,b){return a-b;});if(!save())o.checked=previousChecked;renderProgress();renderItems();});var content=el("div","content"),line=el("div");line.appendChild(el("span","id",wikiMeta.has(x.id)?"Wiki "+wikiMeta.get(x.id).wikiRow+" · ID "+x.id:"#"+x.id));line.appendChild(el("span","npc",x.npc.replace(/^Lily Roth/,"Lilly Roth")));content.appendChild(line);content.appendChild(el("div","topic",x.dialog.replace(/\s*-\s*\(!\)/g," [!]")));if(x.note)content.appendChild(el("div","note"+(isWarning(x)?" alert":""),"ข้อมูลประวัติศาสตร์ (ยังไม่รับรองแพตช์): "+x.note));var wiki=wikiMeta.get(x.id);if(wiki&&wiki.before&&![28,29,31,140].includes(x.id)){var caution=[275,365].includes(x.id)?window.POE_ITEM_DESCRIPTIONS.get("ears",x).caution:wiki.before;content.appendChild(el("div","note alert","เงื่อนไขจาก Wiki (ยังไม่รับรองแพตช์): "+caution));}var g=guideEntries[x.id];if(g){var detail=el("details","guide"),summary=el("summary",null,"คำแนะนำเบื้องต้น (ยังไม่ผ่าน QA ครบ)");detail.appendChild(summary);var gp=el("p",null,g.steps);detail.appendChild(gp);if(g.warning){var warn=el("p","caution","ข้อควรระวัง: "+g.warning);detail.appendChild(warn);}content.appendChild(detail);}card.appendChild(check);card.appendChild(content);list.appendChild(card);});root.appendChild(list);});}
+  function u(th,en){return document.documentElement.lang==="en"?en:th;}
+  function renderItems(){var c=current(),checked=new Set(c.checked),q=searchText.toLowerCase(),selected=items.filter(function(x){if(actFilter!=="all"&&String(x.act)!==actFilter)return false;if(status==="pending"&&checked.has(x.id))return false;if(status==="done"&&!checked.has(x.id))return false;if(status==="warning"&&!isWarning(x))return false;if(q&&[String(x.id),x.npc,x.dialog,x.note].join(" ").toLowerCase().indexOf(q)<0)return false;return true;});var acts=new Map();selected.forEach(function(x){if(!acts.has(x.act))acts.set(x.act,[]);acts.get(x.act).push(x);});root.replaceChildren();if(!selected.length){root.appendChild(el("div","empty",u("ไม่พบผลลัพธ์ ลองเปลี่ยนคำค้นหรือล้างตัวกรอง","No matches. Try a different search or clear the filters.")));return;}acts.forEach(function(rows,a){var head=el("div","actline");head.appendChild(el("h2",null,"Act "+a));var total=items.filter(function(x){return x.act===a;}).length;var done=items.filter(function(x){return x.act===a&&checked.has(x.id);}).length;head.appendChild(el("span","pill",done+" / "+total+u(" · แสดง "," · Showing ")+rows.length));root.appendChild(head);var list=el("div","list");rows.forEach(function(x){var done=checked.has(x.id), card=el("label","entry"+(done?" done":"")),check=el("input");check.type="checkbox";check.checked=done;check.dataset.legacyDialogue=String(x.id);check.setAttribute("aria-label",u("บทสนทนา ","Dialogue ")+x.id+" "+x.npc.replace(/^Lily Roth/,"Lilly Roth")+" "+x.dialog);check.addEventListener("change",function(){var o=current(),previousChecked=o.checked.slice();if(check.checked&&!o.checked.includes(x.id))o.checked.push(x.id);if(!check.checked)o.checked=o.checked.filter(function(n){return n!==x.id;});o.checked.sort(function(a,b){return a-b;});if(!save())o.checked=previousChecked;var focused=document.activeElement===check;renderProgress();renderItems();if(focused)(root.querySelector('[data-legacy-dialogue="'+x.id+'"]')||byId("search")).focus({preventScroll:true});});var content=el("div","content"),line=el("div");line.appendChild(el("span","id",wikiMeta.has(x.id)?"Wiki "+wikiMeta.get(x.id).wikiRow+" · ID "+x.id:"#"+x.id));line.appendChild(el("span","npc",x.npc.replace(/^Lily Roth/,"Lilly Roth")));content.appendChild(line);content.appendChild(el("div","topic",x.dialog.replace(/\s*-\s*\(!\)/g," [!]")));if(x.note)content.appendChild(el("div","note"+(isWarning(x)?" alert":""),u("ข้อมูลประวัติศาสตร์ (ยังไม่รับรองแพตช์): ","Historical note (patch unverified): ")+x.note));var wiki=wikiMeta.get(x.id);if(wiki&&wiki.before&&![28,29,31,140].includes(x.id)){var caution=[275,365].includes(x.id)?window.POE_ITEM_DESCRIPTIONS.get("ears",x).caution:wiki.before;content.appendChild(el("div","note alert",u("เงื่อนไขจาก Wiki (ยังไม่รับรองแพตช์): ","Wiki condition (patch unverified): ")+caution));}var g=guideEntries[x.id];if(g){var detail=el("details","guide"),summary=el("summary",null,u("คำแนะนำเบื้องต้น (ยังไม่ผ่าน QA ครบ)","Original guidance (Thai, not fully verified)"));detail.appendChild(summary);var gp=el("p",null,g.steps);gp.lang="th";detail.appendChild(gp);if(g.warning){var warn=el("p","caution","ข้อควรระวัง: "+g.warning);warn.lang="th";detail.appendChild(warn);}content.appendChild(detail);}card.appendChild(check);card.appendChild(content);list.appendChild(card);});root.appendChild(list);});}
   function renderRewards(){var target=byId("rewardResults");target.replaceChildren();if(selectedPatch!=="legacy-3.9"){target.appendChild(el("p","tips","ยังไม่มีข้อมูลรางวัลที่ยืนยันตรงกับแพตช์นี้ โปรดใช้ PoE Wiki และ Patch Notes ทางการ"));return;}questRewards.forEach(function(group){if(actFilter!=="all"&&String(group.act)!==actFilter)return;var title=el("h3",null,"Act "+group.act+" · "+group.quests.length+" เควสต์");title.style.margin="18px 0 10px";target.appendChild(title);var list=el("div","reward-list");group.quests.forEach(function(q){var card=el("div","reward-card");var labels={passive:"Passive Skill",refund:"Passive Refund",gem:"Skill / Support Gem",item:"อุปกรณ์ / ไอเทม",choice:"รางวัลตามตัวเลือก"};card.appendChild(el("div","reward-kind",labels[q.type]||"รางวัล"));card.appendChild(el("strong",null,q.name));card.appendChild(el("p",null,q.reward));list.appendChild(card);});target.appendChild(list);});}
-  function renderPatch(){var p=patchProfiles.find(function(x){return x.id===selectedPatch;})||patchProfiles[0];if(!p)return;byId("patch").value=p.id;byId("patchStatus").textContent=p.id==="legacy-3.9"?"ข้อมูลเก่า · ยังไม่รับรอง":"ยังไม่มีข้อมูลยืนยัน";byId("patchNotice").textContent=p.notes+(referencePreviewActive()?" · กำลังแสดงรายการเก่าที่ไม่ได้รับรองสำหรับ 3.30":"");byId("results").hidden=!(p.id==="legacy-3.9"||referencePreviewActive());byId("progressBar").closest(".panel").hidden=!(p.id==="legacy-3.9"||referencePreviewActive());byId("rewardSection").querySelector(".panel-title").textContent=p.id==="legacy-3.9"?"ข้อมูลรางวัลอ้างอิง (ยังไม่ได้ตรวจตามแพตช์ 3.9)":"รางวัลเควสต์ — ยังไม่มีข้อมูลที่ตรวจยืนยัน";}
+  function renderPatch(){
+    var p=patchProfiles.find(function(x){return x.id===selectedPatch;})||patchProfiles[0];
+    if(!p)return;
+    var en=document.documentElement.lang==="en",historical=p.id==="legacy-3.9";
+    var preview=referencePreviewActive(),notice=byId("patchNotice"),source=byId("vdPatchSource");
+    var originalNote=p.notes+(preview?" · กำลังแสดงรายการเก่าที่ไม่ได้รับรองสำหรับ 3.30":"");
+    byId("patch").value=p.id;
+    byId("patchStatus").textContent=en?(historical?"Historical · unverified":"Unverified"):(historical?"ข้อมูลเก่า · ยังไม่รับรอง":"ยังไม่มีข้อมูลยืนยัน");
+    notice.textContent=en?(historical?"Historical 3.9 reference only. Conditions and rewards are unverified.":"Achievement route unverified for "+p.version+"."):originalNote;
+    if(source){
+      var detail=el("details","vdOriginalPatch"),summary=el("summary",null,en?"Original patch note (Thai)":"หมายเหตุของแพตช์ที่เลือก");
+      var text=el("span",null,originalNote);text.lang="th";
+      detail.append(summary,text);source.replaceChildren(detail);
+    }
+    byId("results").hidden=!(p.id==="legacy-3.9"||referencePreviewActive());
+    byId("progressBar").closest(".panel").hidden=!(historical||preview);
+    var rewards=byId("rewardSection");
+    rewards.querySelector(".panel-title").textContent=historical?u("ข้อมูลรางวัลอ้างอิง (ยังไม่ได้ตรวจตามแพตช์ 3.9)","Historical quest rewards (patch unverified)"):u("รางวัลเควสต์ — ยังไม่มีข้อมูลที่ตรวจยืนยัน","Quest rewards not verified for this patch");
+    rewards.setAttribute("aria-label",u("รางวัลเควสต์","Quest rewards"));
+    rewards.querySelector(".minor").textContent=u("รางวัลแยกจากบทสนทนา All Ears เป็นรายการอ้างอิงตาม Act และไม่ได้แสดงตัวเลือกครบทุกคลาส","Rewards are separate from the All Ears dialogues. These historical notes follow the selected Act and do not list all class options.");
+  }
   function render(){renderChar();renderProgress();renderPatch();if(selectedPatch==="legacy-3.9"||referencePreviewActive())renderItems();renderRewards();}
+  var patchLabelsEN={"legacy-3.9":"Legacy 3.9 / Wiki 2025 (historical reference)","3.29":"3.29 — Previous patch (route unverified)","3.30":"3.30 — Current patch (achievement route unverified)"};
   patchProfiles.forEach(function(p){var opt=el("option",null,p.label);opt.value=p.id;byId("patch").appendChild(opt);});
+  document.addEventListener("poe-guide-language-changed",function(){
+    var en=document.documentElement.lang==="en",toolbar=byId("legacyToolbar");
+    patchProfiles.forEach(function(p,i){byId("patch").options[i].textContent=en?(patchLabelsEN[p.id]||p.label):p.label;});
+    byId("legacyProgressLabel").textContent=u("ความคืบหน้า","Progress");
+    byId("progressBar").setAttribute("aria-label",u("ความคืบหน้าทั้งหมด","Overall progress"));
+    byId("legacyProgressPanel").setAttribute("aria-label",u("ความคืบหน้า","Progress"));
+    byId("act").options[0].textContent=u("ทุก Act","All Acts");
+    byId("search").placeholder=u("ค้นหา…","Search…");
+    byId("search").setAttribute("aria-label",u("ค้นหาชื่อ NPC หรือหัวข้อ","Search NPC or topic"));
+    toolbar.setAttribute("aria-label",u("ค้นหาและกรอง","Search and filters"));
+    toolbar.querySelector('[for="act"]').textContent=u("เลือก Act","Choose Act");
+    toolbar.querySelector('[for="search"]').textContent=u("ค้นหาบทสนทนา","Search dialogue");
+    toolbar.querySelector(".seg").setAttribute("aria-label",u("กรองสถานะ","Filter by status"));
+    [["all","ทั้งหมด","All"],["pending","ยังไม่ติ๊ก","Unmarked"],["done","ติ๊กแล้ว","Marked"],["warning","มีเงื่อนไข","Missable"]].forEach(function(c){toolbar.querySelector('[data-status="'+c[0]+'"]').textContent=u(c[1],c[2]);});
+    renderPatch();
+    // Localize the legacy view only when displayed; avoid repainting hundreds of rows in route mode.
+    if(document.body.dataset.hubTab==="ears"&&(selectedPatch==="legacy-3.9"||referencePreviewActive()))renderItems();
+  });
   byId("patch").addEventListener("change",function(e){selectedPatch=e.target.value;try{localStorage.setItem(PATCH_CHOICE_KEY,selectedPatch);}catch(_e){}render();});
   for(var a=1;a<=10;a++){var opt=el("option",null,"Act "+a);opt.value=String(a);byId("act").appendChild(opt);}
   byId("character").addEventListener("change",function(e){var next=snapshot();next.active=e.target.value;commit(next);render();});
-  byId("addChar").addEventListener("click",function(){var name=prompt("ชื่อตัวละครใหม่:","ตัวละคร "+(state.characters.length+1));if(name===null)return;name=name.trim().slice(0,60);if(!name)return toast("กรุณาระบุชื่อตัวละคร");var c={id:uid(),name:name,checked:[]};var next=snapshot();next.characters.push(c);next.active=c.id;if(commit(next)){render();toast("เพิ่มตัวละคร "+name+" แล้ว");}});
-  byId("renameChar").addEventListener("click",function(){var c=current(),name=prompt("แก้ชื่อ",c.name);if(name===null)return;name=name.trim().slice(0,60);if(!name)return toast("ชื่อว่างไม่ได้");var next=snapshot();next.characters.find(function(x){return x.id===c.id;}).name=name;if(commit(next))render();});
+  byId("addChar").addEventListener("click",function(){var name=prompt(document.documentElement.lang==="en"?"New character name:":"ชื่อตัวละครใหม่:",(document.documentElement.lang==="en"?"Character ":"ตัวละคร ")+(state.characters.length+1));if(name===null)return;name=name.trim().slice(0,60);if(!name)return toast("กรุณาระบุชื่อตัวละคร");var c={id:uid(),name:name,checked:[]};var next=snapshot();next.characters.push(c);next.active=c.id;if(commit(next)){render();toast("เพิ่มตัวละคร "+name+" แล้ว");}});
+  byId("renameChar").addEventListener("click",function(){var c=current(),name=prompt(document.documentElement.lang==="en"?"Rename character":"แก้ชื่อ",c.name);if(name===null)return;name=name.trim().slice(0,60);if(!name)return toast("ชื่อว่างไม่ได้");var next=snapshot();next.characters.find(function(x){return x.id===c.id;}).name=name;if(commit(next))render();});
   byId("deleteChar").addEventListener("click",function(){var c=current();if(!confirm('ลบตัวละคร "'+c.name+'" และข้อมูลที่ติ๊กทั้งหมด?'))return;var next=snapshot();next.characters=next.characters.filter(function(x){return x.id!==c.id;});if(!next.characters.length){next=blank();}else{next.active=next.characters[0].id;}if(commit(next)){render();toast("ลบตัวละครแล้ว");}});
   byId("reset").addEventListener("click",function(){var c=current();if(!confirm('ล้างเครื่องหมายทั้งหมดของ "'+c.name+'" ?'))return;var next=snapshot();next.characters.find(function(x){return x.id===c.id;}).checked=[];if(commit(next)){render();toast("ล้างรายการที่ติ๊กแล้ว");}});
   byId("search").addEventListener("input",function(e){searchText=e.target.value.trim();renderItems();});

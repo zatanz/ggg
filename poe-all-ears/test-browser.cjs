@@ -2,6 +2,16 @@
 'use strict';
 const {chromium}=require('playwright');
 
+async function clickHeaderAction(page, selector){
+ const control=page.locator(selector);
+ if(!await control.isVisible()){
+  const menu=page.locator('#hubSettings');
+  if(await control.evaluate(node=>node.closest('#hubSettings')!==null) && !await menu.evaluate(node=>node.open)) {
+   await menu.locator(':scope > summary').click();
+  }
+ }
+ await control.click();
+}
 async function resolveStopModal(page, decision, required=false) {
  const modal=page.locator('dialog.hubStopDialog[open]');
  if(!await modal.count()){
@@ -191,7 +201,10 @@ async function verifyGuidedEntry(browser,url){
    const confirmation=page.locator('.hubQuestConfirmation input');
    assert.equal(await page.locator('[data-stop-phase="old-fields"] button').getByText('กลับไปตรวจบทสนทนาที่ยังค้าง').count(),1,'Silk pre-quest dialogue is directly reachable from the unresolved STOP');
    await confirmation.check();
-   const report=page.locator('.hubNextAction > .hubReport');
+   const reports=page.locator('.hubTaskFeedback');
+   assert.equal(await reports.count(),1,'feedback remains available without crowding the current quest');
+   await reports.locator(':scope > summary').click();
+   const report=reports.locator('.hubReport').filter({hasText:/ต้องเข้าสู่ระบบ GitHub/});
    const reportUrl=new URL(await report.getAttribute('href'));
    assert.equal(reportUrl.host,'github.com','feedback uses GitHub');
    assert.match(reportUrl.searchParams.get('body'),/Act: 2/,'report includes the current Act');
@@ -226,12 +239,12 @@ async function verifyGuidedEntry(browser,url){
    assert.deepEqual(layout,{overflow:false,selectorUsesRow:true},'320px quest selector uses the full row without overflow');
    const firstCharacter=await page.locator('#character').inputValue();
    page.once('dialog',dialog=>dialog.accept('Independent route position'));
-   await page.locator('#addChar').click();
+   await clickHeaderAction(page,'#addChar');
    assert.equal(await page.locator('#hubCampaignAct').inputValue(),'1','a new character starts in Act 1');
    await page.locator('#character').selectOption(firstCharacter);
    assert.equal(await page.locator('.hubWalkNavigator select').inputValue(),'1','switching back restores that character’s last position');
    assert.equal(await page.locator('.hubQuestConfirmation input').isChecked(),true,'manual confirmation is restored for the original character');
-   await page.locator('#hubNav [data-tab="review"]').click();
+   await clickHeaderAction(page,'#hubNav [data-tab="review"]');
    const pendingDownload=page.waitForEvent('download');
    await page.getByRole('button',{name:'ดาวน์โหลด Backup รวม'}).click();
    const saved=await pendingDownload;
@@ -244,7 +257,7 @@ async function verifyGuidedEntry(browser,url){
    await reloaded;
    const imported=await page.locator('#character option').nth(2).getAttribute('value');
    await page.locator('#character').selectOption(imported);
-   await page.locator('#hubNav [data-tab="route"]').click();
+   await clickHeaderAction(page,'#hubNav [data-tab="route"]');
    await page.locator('#hubCampaignAct').selectOption('2');
    await chooseRouteStep(page,page.locator('.hubWalkNavigator select'),'1');
    assert.equal(await page.locator('.hubQuestConfirmation input').isChecked(),true,'import restores manually confirmed quest steps');
@@ -296,7 +309,7 @@ async function verifyHistoricalWaypointBackup(browser,url){
  try{
   const page=await context.newPage();
   await page.goto(url+'#route');
-  await page.locator('#hubNav [data-tab="review"]').click();
+  await clickHeaderAction(page,'#hubNav [data-tab="review"]');
   const backup={app:'poe-unified-companion',schema:2,characters:[{name:'Legacy waypoint QA',ears:[],lore:[],waypoints:[90,91],sidequests:[]}]};
   const reload=page.waitForEvent('load');
   page.once('dialog',dialog=>dialog.accept());
@@ -306,13 +319,13 @@ async function verifyHistoricalWaypointBackup(browser,url){
   await page.locator('#hubAdvancedDashboard > summary').click();
   const score=await page.locator('.hubMissionScore b').innerText();
   assert.equal(score,'0 / 744','historical waypoints do not increase active progress');
-  await page.locator('#hubNav [data-tab="route"]').click();
+  await clickHeaderAction(page,'#hubNav [data-tab="route"]');
   await page.locator('#hubCampaignAct').selectOption('Epilogue');
   assert.equal((await page.locator('[data-special-scope="Epilogue"]').innerText()).includes('Karui Shores'),true,'Epilogue directs players to the currently mapped Karui Shores Waypoint');
   assert.equal((await page.locator('[data-special-scope="Epilogue"] .hubNotice').innerText()).includes('90 จุด'),true,'Epilogue distinguishes the Wiki 90 waypoint list from the 89 legacy-mapped records');
   await page.locator('[data-special-scope="Epilogue"] > details > summary').click();
   assert.equal(await page.locator('[data-special-scope="Epilogue"] input:checked').count(),2,'legacy waypoints survive import');
-  await page.locator('#hubNav [data-tab="review"]').click();
+  await clickHeaderAction(page,'#hubNav [data-tab="review"]');
   await page.locator('#hubView select[aria-label="เลือก Achievement ที่จะตรวจ"]').selectOption('waypoints');
   assert.equal((await page.locator('#hubView p.hubNotice').innerText()).includes('Karui Shores'),true,'waypoint count review includes the separately tracked Epilogue location');
   const pending=page.waitForEvent('download');
@@ -339,28 +352,28 @@ async function verifyKaruiShoresSupplement(browser,url){
   assert.equal(await page.locator('#hubView [data-special-scope="Epilogue"] > .hubItem').count(),1,'separate current Waypoint is visible without expanding legacy records');
   await page.locator('#hubAdvancedDashboard > summary').click();
   assert.equal(await page.locator('.hubMissionScore b').innerText(),'0 / 744','current mapped checklist includes one Karui Shores mark');
-  await page.locator('#hubNav [data-tab="review"]').click();
+  await clickHeaderAction(page,'#hubNav [data-tab="review"]');
   await page.locator('#hubView select[aria-label="เลือก Achievement ที่จะตรวจ"]').selectOption('waypoints');
   await page.locator('#hubView input[aria-label="กรอกจำนวนที่เกมแสดง"]').fill('0');
   await page.getByRole('button',{name:'บันทึกจุดที่ยอดตรงกัน'}).click();
-  await page.locator('#hubNav [data-tab="route"]').click();
+  await clickHeaderAction(page,'#hubNav [data-tab="route"]');
   await page.locator('#hubCampaignAct').selectOption('Epilogue');
   await mark.check();
   assert.equal(await mark.isChecked(),true,'current Karui Shores state is checked manually');
   assert.equal(await mark.evaluate(n=>document.activeElement===n),true,'keyboard focus is restored after Karui update');
   assert.equal(await page.locator('.hubMissionScore b').innerText(),'1 / 744','Karui progress counts exactly once');
   assert.equal((await page.locator('#hubStats [data-mission-scope="selected"]').innerText()).includes('1 / 1'),true,'Epilogue marks as one of one');
-  await page.locator('#hubNav [data-tab="review"]').click();
+  await clickHeaderAction(page,'#hubNav [data-tab="review"]');
   await page.locator('#hubView select[aria-label="เลือก Achievement ที่จะตรวจ"]').selectOption('waypoints');
   await page.locator('#hubView input[aria-label="กรอกจำนวนที่เกมแสดง"]').fill('0');
   await page.getByRole('button',{name:'เปรียบเทียบยอด'}).click();
   assert.equal((await page.locator('#hubView .hubSection li').allTextContents()).includes('Karui Shores'),true,'new Karui check appears in the post-checkpoint discrepancy list');
-  await page.locator('#hubNav [data-tab="route"]').click();
+  await clickHeaderAction(page,'#hubNav [data-tab="route"]');
   await page.locator('#hubCampaignAct').selectOption('Epilogue');
   await page.reload();
   assert.equal(await page.locator('[data-karui-shores="true"] input').isChecked(),true,'Karui mark survives reload');
   page.once('dialog',d=>d.accept('Karui separate character'));
-  await page.locator('#addChar').click();
+  await clickHeaderAction(page,'#addChar');
   await page.locator('#hubCampaignAct').selectOption('Epilogue');
   assert.equal(await page.locator('[data-karui-shores="true"] input').isChecked(),false,'new character has no inherited Karui mark');
   await page.locator('#character').selectOption(primaryId);
@@ -369,7 +382,7 @@ async function verifyKaruiShoresSupplement(browser,url){
   await page.evaluate(()=>localStorage.setItem('poe-companion-extras-v1',JSON.stringify({version:1,byCharacter:{}})));
   await page.reload();
   assert.equal(await page.locator('[data-karui-shores="true"] input').isChecked(),true,'legacy Extras saves cannot erase the separate Karui mark');
-  await page.locator('#hubNav [data-tab="review"]').click();
+  await clickHeaderAction(page,'#hubNav [data-tab="review"]');
   const pending=page.waitForEvent('download');
   await page.getByRole('button',{name:'ดาวน์โหลด Backup รวม'}).click();
   const downloaded=await pending,chunks=[];
@@ -388,7 +401,7 @@ async function verifyKaruiShoresSupplement(browser,url){
   await page.locator('#character').selectOption(restoredId);
   const restoredCheckpoints=await page.evaluate(id=>JSON.parse(localStorage.getItem('poe-unified-review-v2')).byCharacter[id].baselines,restoredId);
   assert.deepEqual(restoredCheckpoints,backup.characters[0].baselines,'the exported matching-count checkpoint is restored to the imported character');
-  await page.locator('#hubNav [data-tab="route"]').click();
+  await clickHeaderAction(page,'#hubNav [data-tab="route"]');
   await page.locator('#hubCampaignAct').selectOption('Epilogue');
   assert.equal(await page.locator('[data-karui-shores="true"] input').isChecked(),true,'import restores Karui mark to newly generated character ID');
   assert.equal(await page.locator('[data-special-scope="Epilogue"] > details > summary').count(),1,'two obsolete legacy records are still available but collapsed');
@@ -396,7 +409,7 @@ async function verifyKaruiShoresSupplement(browser,url){
   assert.equal(await page.locator('[data-karui-shores="true"] input').isChecked(),false,'Karui mark can be undone');
   await page.locator('#character').selectOption(primaryId);
   assert.equal(await page.locator('[data-karui-shores="true"] input').isChecked(),true,'undo on imported character never changes original');
-  await page.locator('#hubNav [data-tab="review"]').click();
+  await clickHeaderAction(page,'#hubNav [data-tab="review"]');
   const malformed={app:'poe-unified-companion',schema:2,characters:[{name:'bad Karui',ears:[],lore:[],waypoints:[],sidequests:[],karuiShores:'true'}]};
   const count=await page.locator('#character option').count();
   const rejectedDialog=page.waitForEvent('dialog');
@@ -449,14 +462,14 @@ async function verifyAct2PreSealConflict(browser,url){
   await chooseRouteStep(page,page.locator('[data-steam-act="2"] .hubWalkNavigator select'),'8');
   assert.equal(await page.locator('[data-steam-act="2"]').getAttribute('data-phase'),'ancient-seal','reviewed player may preview the next step without a fabricated achievement checkmark');
   page.once('dialog',d=>d.accept('Pre-seal QA second character'));
-  await page.locator('#addChar').click();
+  await clickHeaderAction(page,'#addChar');
   await page.locator('#hubCampaignAct').selectOption('2');
   await chooseRouteStep(page,page.locator('[data-steam-act="2"] .hubWalkNavigator select'),'7');
   assert.equal(await page.locator('[data-manual-review="true"] input').isChecked(),false,'a new character never inherits the pre-Seal review');
   await page.locator('#character').selectOption(originalId);
   await chooseRouteStep(page,page.locator('[data-steam-act="2"] .hubWalkNavigator select'),'7');
   assert.equal(await page.locator('[data-manual-review="true"] input').isChecked(),true,'original character retains the review');
-  await page.locator('#hubNav [data-tab="review"]').click();
+  await clickHeaderAction(page,'#hubNav [data-tab="review"]');
   const download=page.waitForEvent('download');
   await page.getByRole('button',{name:'ดาวน์โหลด Backup รวม'}).click();
   const archive=await download,parts=[];for await(const chunk of await archive.createReadStream())parts.push(chunk);
@@ -470,7 +483,7 @@ async function verifyAct2PreSealConflict(browser,url){
   await loaded;
   const imported=await page.locator('#character option').nth(initial).getAttribute('value');
   await page.locator('#character').selectOption(imported);
-  await page.locator('#hubNav [data-tab="route"]').click();
+  await clickHeaderAction(page,'#hubNav [data-tab="route"]');
   await page.locator('#hubCampaignAct').selectOption('2');
   await chooseRouteStep(page,page.locator('[data-steam-act="2"] .hubWalkNavigator select'),'7');
   assert.equal(await page.locator('[data-manual-review="true"] input').isChecked(),true,'combined backup restores reviewed state to the new character ID');
@@ -499,7 +512,7 @@ async function verifyAct2PreSealConflict(browser,url){
  await verifyKaruiShoresSupplement(browser,url);
  await verifyAct2PreSealConflict(browser,url);
  await page.goto(url);
- await page.locator('#hubNav [data-tab="collection"]').click();
+ await clickHeaderAction(page,'#hubNav [data-tab="collection"]');
  await page.locator('#results input[type="checkbox"]').first().waitFor();
  assert.equal(await page.locator('#results input[type="checkbox"]').count(),484,'484 checkboxes on initial load');
  await page.locator('#results input[type="checkbox"]').first().check();
@@ -507,7 +520,7 @@ async function verifyAct2PreSealConflict(browser,url){
  await page.reload();
  assert.equal(await page.locator('#progress').innerText(),'1','checkbox persists across reload');
  page.once('dialog',d=>d.accept('QA second character'));
- await page.locator('#addChar').click();
+ await clickHeaderAction(page,'#addChar');
  assert.equal(await page.locator('#progress').innerText(),'0','new character has separate progress');
  assert.equal(await page.locator('#character option').count(),2);
  const first=await page.locator('#character option').first().getAttribute('value');
@@ -532,7 +545,7 @@ async function verifyAct2PreSealConflict(browser,url){
  await page.evaluate(()=>{window.__originalSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(){throw Error('QuotaExceededError')};});
  const beforeCount=await page.locator('#character option').count();
  page.once('dialog',d=>d.accept('Must not persist'));
- await page.locator('#addChar').click();
+ await clickHeaderAction(page,'#addChar');
  assert.equal(await page.locator('#character option').count(),beforeCount,'failed localStorage write must roll back character addition');
  const beforeProgress=await page.locator('#progress').innerText();
  await page.evaluate(()=>{document.querySelector('#results input[type="checkbox"]').click();});
@@ -1365,7 +1378,7 @@ async function verifyAct2PreSealConflict(browser,url){
 
  await hub.locator('#hubCampaignAct').selectOption('1');
 
- await hub.locator('#hubNav [data-tab="collection"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="collection"]');
  await hub.locator('#hubToolbar [data-category="lore"]').click();
  assert.equal((await hub.locator('#hubView').innerText()).includes('No Stone Unturned'),true,'Lore tab renders without leaving page');
  assert.equal(await hub.locator('#hubToolbar select').first().inputValue(),'all','full collection defaults to all Acts rather than inherited campaign Act');
@@ -1403,7 +1416,7 @@ async function verifyAct2PreSealConflict(browser,url){
  assert.equal((await dirtyJob.locator('.hubItemHelpBody').innerText()).includes('Passive Refund'),true,'A Dirty Job sidequest reward shown');
 
 
- await hub.locator('#hubNav [data-tab="review"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="review"]');
  assert.equal((await hub.locator('#hubView').innerText()).includes('Backup รวม'),true,'unified backup section renders');
  await hub.locator('#hubView details.hubChapter > summary').first().click();
  await hub.locator('#hubView [data-safety="oak"]').check();
@@ -1450,10 +1463,10 @@ async function verifyAct2PreSealConflict(browser,url){
  await badBranchUpload;
  assert.equal(await hub.locator('#character option').count(),prevCount,'invalid ruler choice cannot change imported profiles');
 
- await hub.locator('#hubNav [data-tab="collection"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="collection"]');
  await hub.locator('#hubToolbar [data-category="ears"]').click();
  assert.equal(await hub.locator('#results').isVisible(),true,'classic list still usable in unified page');
- await hub.locator('#hubNav [data-tab="route"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="route"]');
  await hub.locator('#hubCampaignAct').selectOption('2');
  assert.equal(await hub.locator('#hubView .hubReferenceShelf').evaluate(x=>x.open),false,'Backup import resets transient reference drawer to a compact default');
  await hub.locator('#hubView .hubReferenceShelf > summary').click();
@@ -1580,15 +1593,15 @@ async function verifyAct2PreSealConflict(browser,url){
 
  await hub.locator('#hubCampaignAct').selectOption('2');
 
- await hub.locator('#hubNav [data-tab="collection"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="collection"]');
  await hub.locator('#hubToolbar [data-category="ears"]').click();
  await selectSetting('patch','3.30');
  assert.equal((await hub.locator('#patch option[value="3.30"]').textContent()).includes('แพตช์ล่าสุด'),true,'3.30 selector is current but remains not certified');
  assert.equal((await hub.locator('#patchStatus').textContent()).includes('ยังไม่มีข้อมูลยืนยัน'),true,'released 3.30 remains explicitly unverified, not labelled legacy');
- await hub.locator('#hubNav [data-tab="review"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="review"]');
  assert.equal((await hub.locator('#hubView').innerText()).includes('Backup รวม'),true,'backup always accessible when a patch is unverified');
  const canonicalBeforePreview=await hub.evaluate(()=>localStorage.getItem('poe-all-ears-user-data-v1'));
- await hub.locator('#hubNav [data-tab="route"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="route"]');
  assert.equal((await hub.locator('#hubView').innerText()).includes('ยังไม่มีคู่มือรับรองแยกสำหรับแพตช์นี้'),true,'unverified patch blocks route until explicit reference approval');
  assert.equal(await hub.locator('#hubView .hubItem').count(),0,'3.30 must not expose historical rows before reference approval');
  assert.equal(await hub.locator('#results').getAttribute('hidden'),'','legacy native rows remain hidden before user opts in');
@@ -1603,10 +1616,10 @@ async function verifyAct2PreSealConflict(browser,url){
  assert.equal(await hub.locator('#hubView [data-steam-act="2"]').count(),1,'Act 2 safety checkpoints remain usable within the current patch reference view');
  await chooseRouteStep(hub,hub.locator('#hubView [data-steam-act="2"] .hubWalkNavigator select'),'0');
  assert.equal((await hub.locator('#hubView [data-stop-phase="forest-encampment"]').innerText()).includes('ยังไม่ควร'),true,'existing source-based STOP still visible in reference preview');
- await hub.locator('#hubNav [data-tab="collection"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="collection"]');
  assert.equal(await hub.locator('#hubView [data-patch-reference="3.30"]').count(),1,'warning remains visible in collection view');
  assert.equal(await hub.locator('#results .entry').count()>0,true,'current patch historical reference enables the actual original All Ears checklist');
- await hub.locator('#hubNav [data-tab="review"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="review"]');
  assert.equal(await hub.locator('#hubView [data-patch-reference="3.30"]').count(),1,'warning remains visible in count review and backup view');
  assert.equal((await hub.locator('#hubView').innerText()).includes('Backup รวม'),true,'backups remain available during reference preview');
  assert.equal(await hub.evaluate(()=>localStorage.getItem('poe-all-ears-user-data-v1')),canonicalBeforePreview,'consent and page navigation cannot edit the saved achievement marks');
@@ -1614,7 +1627,7 @@ async function verifyAct2PreSealConflict(browser,url){
  assert.equal(await hub.locator('#patch').inputValue(),'3.30','selected 3.30 patch persists across reload');
  assert.equal(await hub.locator('#hubView [data-patch-reference="3.30"]').count(),1,'opt-in remains active after reload with a visible warning');
  assert.equal(await hub.locator('#results').getAttribute('hidden'),null,'approved reference remains available after reload');
- await hub.locator('#hubNav [data-tab="route"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="route"]');
  await selectSetting('hubDescriptionLanguage','en');
  assert.equal((await hub.locator('[data-patch-reference="3.30"]').innerText()).includes('NOT patch-certified'),true,'English preview warning is explicit and remains visible');
  await selectSetting('hubDescriptionLanguage','th');
@@ -1672,7 +1685,7 @@ async function verifyAct2PreSealConflict(browser,url){
  assert.equal((await hub.locator('#hubView [data-stop-phase="bracelet"]').innerText()).includes('Clarissa'),true,'Act 3 English STOP retains the Clarissa prerequisite');
 
  // Checklist explanation now points to a concrete, source-led stage instead of a generic instruction.
- await hub.locator('#hubNav [data-tab="collection"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="collection"]');
  await hub.locator('#hubToolbar [data-category="lore"]').click();
  await hub.locator('#hubToolbar .hubControls select').first().selectOption('1');
  const firstGuide=hub.locator('#hubView .hubItem').filter({hasText:'Letters of Exile'}).first();
@@ -1701,14 +1714,14 @@ async function verifyAct2PreSealConflict(browser,url){
  assert.equal((await hub.locator('#hubView .hubVaalGuide').innerText()).includes('Find the Vaal Side Area'),true,'English Vaal area lookup instructions are translated');
  await hub.locator('#hubCampaignAct').selectOption('Epilogue');
  assert.equal((await hub.locator('#hubView').innerText()).includes('Legacy IDs #90 Oriath and #91 The Templar Laboratory are historical save entries'),true,'Epilogue instructions adapt to English');
- await hub.locator('#hubNav [data-tab="review"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="review"]');
  assert.equal((await hub.locator('#hubView').innerText()).includes('Compare achievement counts'),true,'Achievement count comparison has English explanation');
  assert.equal((await hub.locator('#hubView').innerText()).includes('Back up all tracked achievements'),true,'Combined backup has English instructions');
  await selectSetting('hubDescriptionLanguage','th');
 
  // Per-item English Lore must explain random and duplicated entries, not just repeat the generic checklist wording.
  await selectSetting('hubDescriptionLanguage','en');
- await hub.locator('#hubNav [data-tab="collection"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="collection"]');
  await hub.locator('#hubToolbar [data-category="lore"]').click();
  await hub.locator('#hubToolbar .hubControls select').first().selectOption('1');
  const letterItem=hub.locator('#hubView .hubItem').filter({hasText:'Letters of Exile'}).first();
@@ -1721,7 +1734,7 @@ async function verifyAct2PreSealConflict(browser,url){
 
  // Bilingual source panels: risk timing and Bandit choices must not revert to Thai-only paragraphs.
  await selectSetting('hubDescriptionLanguage','en');
- await hub.locator('#hubNav [data-tab="route"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="route"]');
  await hub.locator('#hubCampaignAct').selectOption('2');
  const riskOpen=hub.locator('#hubView .hubHistoricalRisks');
  if(!(await riskOpen.evaluate(x=>x.open)))await riskOpen.locator(':scope > summary').click();
@@ -1751,7 +1764,7 @@ async function verifyAct2PreSealConflict(browser,url){
  assert.equal((await act10Rewards.locator(':scope > summary').innerText()).includes('Quest rewards in this Act'),true,'Historical reward heading follows the guidance language');
  await act10Rewards.locator(':scope > summary').click();
  assert.equal((await act10Rewards.innerText()).includes('not an achievement'),true,'Reward section distinguishes rewards and tracked achievements in English');
- await hub.locator('#hubNav [data-tab="collection"]').click();
+ await clickHeaderAction(hub,'#hubNav [data-tab="collection"]');
  await hub.locator('#hubToolbar [data-category="lore"]').click();
  assert.equal((await hub.locator('#hubView').innerText()).includes('140 historical Lore entries'),true,'Lore collection overview has English context');
  assert.equal(await hub.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),true,'English risk panels and collection summary fit the 375px layout');

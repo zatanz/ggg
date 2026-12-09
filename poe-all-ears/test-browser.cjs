@@ -1214,7 +1214,7 @@ async function verifyAct2PreSealConflict(browser,url){
  assert.equal((await hub.locator('#hubStats [data-mission-scope="selected"]').innerText()).includes('Viewing: Act 8'),true,'global active-area summary follows English guidance language');
  assert.equal((await hub.locator('#hubView [data-next-action="quay-love-pre"] .hubWalkInstructions:has(> .hubWalkActions) > summary').innerText()).includes('All instructions'),true,'collapsed full-instructions label is translated with guidance language');
  assert.equal((await hub.locator('#hubView [data-next-action="quay-love-pre"] .hubPrimaryTaskFact').innerText()).includes('Do this'),true,'English exact-item help explains the actionable step');
- assert.equal(await hub.getByRole('checkbox',{name:/Mark as collected.*Hargan/}).count(),1,'English route retains the labelled manual checkbox');
+ assert.equal(await hub.getByRole('checkbox',{name:/Mark only after completing in game.*Hargan/}).count(),1,'English route retains the labelled manual checkbox');
  assert.equal((await hub.locator('#hubView [data-stop-phase="quay-love-pre"]').innerText()).includes('STOP:'),true,'English pre-completion STOP remains visible');
  await selectSetting('hubGameNames','th');
  assert.equal(await hub.locator('#hubView .hubQuestItem').getAttribute('title'),'Ankh of Eternity','Thai-only proper name retains canonical English on hover');
@@ -1341,7 +1341,7 @@ async function verifyAct2PreSealConflict(browser,url){
  await chooseRouteStep(hub,hub.locator('#hubView [data-steam-act="10"] .hubWalkNavigator select'),'1');
  assert.equal(await stageItems('lore'),1,'Act10 first Cultist Tract in Ravaged Square');
  await chooseRouteStep(hub,hub.locator('#hubView [data-steam-act="10"] .hubWalkNavigator select'),'2');
- assert.equal(await hub.getByRole('checkbox',{name:/ทำเครื่องหมายว่าเก็บแล้ว.*Lilly/}).count(),1,'Act10 Tsoatha dialogue requires post-Safe Passage Lilly');
+ assert.equal(await hub.getByRole('checkbox',{name:/ทำในเกมแล้วจึงติ๊กตรงนี้.*Lilly/}).count(),1,'Act10 Tsoatha dialogue requires post-Safe Passage Lilly');
  assert.equal(await hub.locator('#hubView [data-post-quest-review="safe-passage-docks"]').evaluate(x=>x.open),true,'Act 10 post-Safe Passage review is opened by default');
  assert.equal((await hub.locator('#hubView [data-post-quest-review="safe-passage-docks"] > summary').innerText()).includes('หลังจบเควสต์'),true,'Act 10 source note has useful after-quest labeling, not an unexplained source disagreement');
  const lillyVisual=hub.locator('#hubView [data-visual-phase="safe-passage-docks"]');

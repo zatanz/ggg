@@ -29,8 +29,15 @@ routeKeys.forEach(a=>{const r=window["ALL_EARS_ROUTE_ACT"+a];if(r&&Array.isArray
 const state={tab:"route",collectionType:"ears",act:"1",routeAct:"1",collectionAct:"all",status:"all",search:"",limit:12,reviewType:"lore",gameCount:"",focusByAct:{},vaalQuery:"",steamFocusByAct:{},skippedRisk:null,fairgravesExpanded:null,referenceShelfOpen:false,evidenceExpandedByAct:{}};
 let lastInlineMark=null;
 let itemLabelSequence=0;
+let journalLayoutObserver;
 const $=id=>document.getElementById(id);
 function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}
+function journalFrame(panel){
+ const frame=el("div",undefined,"vdFrame");
+ frame.setAttribute("aria-hidden","true");
+ for(const corner of ["tl","tr","bl","br"])frame.append(el("span",undefined,"vdCorner vdCorner-"+corner));
+ panel.append(frame);
+}
 function confirmStop(message,trigger,onConfirm){
  if(typeof HTMLDialogElement==="undefined"||typeof HTMLDialogElement.prototype.showModal!=="function"){
   if(confirm(message))onConfirm();
@@ -40,11 +47,20 @@ function confirmStop(message,trigger,onConfirm){
  const dialog=el("dialog",undefined,"hubStopDialog");dialog.setAttribute("aria-labelledby","hubStopDialogTitle");
  const title=el("h2",tr("ตรวจจุด STOP ก่อนข้าม","Review STOP before skipping"));title.id="hubStopDialogTitle";
  const description=el("p",message);description.id="hubStopDialogDescription";dialog.setAttribute("aria-describedby",description.id);
- const actions=el("div",undefined,"hubStopDialogActions"),cancel=el("button",tr("ยกเลิก","Cancel")),proceed=el("button",tr("ยืนยันการข้าม","Confirm skip"),"hubStopDialogConfirm");
+ const actions=el("div",undefined,"hubStopDialogActions"),cancel=el("button",tr("ยกเลิก","Cancel")),proceed=el("button",tr("ข้ามจุดนี้","Skip this step"),"hubStopDialogConfirm");
  cancel.type="button";proceed.type="button";cancel.dataset.stopDialogCancel="true";proceed.dataset.stopDialogConfirm="true";
- cancel.onclick=()=>dialog.close("cancel");proceed.onclick=()=>dialog.close("confirm");
- dialog.addEventListener("close",()=>{const accepted=dialog.returnValue==="confirm";dialog.remove();if(accepted)onConfirm();else if(trigger?.isConnected)trigger.focus({preventScroll:true});},{once:true});
- actions.append(cancel,proceed);dialog.append(title,description,actions);document.body.append(dialog);dialog.showModal();cancel.focus();
+ let settled=false;
+ const finish=accepted=>{
+  if(settled)return;
+  settled=true;dialog.remove();
+  if(accepted)onConfirm();
+  else if(trigger?.isConnected)trigger.focus({preventScroll:true});
+ };
+ cancel.onclick=()=>{dialog.close("cancel");finish(false);};
+ proceed.onclick=()=>{dialog.close("confirm");finish(true);};
+ dialog.addEventListener("cancel",event=>{event.preventDefault();dialog.close("cancel");finish(false);});
+ dialog.addEventListener("close",()=>finish(dialog.returnValue==="confirm"),{once:true});
+ actions.append(cancel,proceed);dialog.append(title,description,actions);journalFrame(dialog);document.body.append(dialog);dialog.showModal();cancel.focus();
 }
 function safeParse(key){try{return JSON.parse(localStorage.getItem(key))||null;}catch(e){return null;}}
 function validIDs(type,ids){const max=totals[type];return Array.isArray(ids)?[...new Set(ids.filter(i=>Number.isInteger(i)&&i>=1&&i<=max))].sort((a,b)=>a-b):[];}
@@ -221,7 +237,7 @@ function renderSummary(){
  [
  [tr("Locomancer: ฐานข้อมูลเดิม 91 Waypoints แต่ PoE Wiki ระบุว่าเคยแก้ Achievement ให้ใช้ 90 จุดแล้ว และตั้งแต่ 3.25 Waypoint จะเปิดเองเมื่อเดินผ่าน · ยังไม่ได้ยืนยันยอดจริงจากเกม 3.30","Locomancer: this tracker contains 91 legacy Waypoints; PoE Wiki documents a later 90-waypoint requirement and automatic activation since 3.25. The live 3.30 waypoint count is not independently certified."),"https://www.poewiki.net/wiki/Waypoint"],
  [tr("Vaal Side Area: แพตช์ 3.30 นำ Vaal Side Areas ออกจาก Maps แล้ว อย่าใช้วิธีฟาร์มผ่าน Map Device แบบเก่า ให้ตรวจพื้นที่ใน Campaign และ Lore ที่พบจริงก่อนติ๊ก","Vaal Side Areas no longer appear in Maps as of 3.30. Do not follow old Map Device farming instructions; verify Campaign areas and actual lore before marking."),"https://www.pathofexile.com/forum/view-thread/4013680"],
- [tr("Act 2: Wiki ให้คุย Bandits ก่อน Ancient Seal แต่คู่มือ Steam (ชื่อ 3.30; อัปเดต 16 พ.ย. 2026) ห้ามทั้งคุยและฆ่าจนกว่า The Darkness จะเกิด · ไม่มีวิธีที่รับรองกับ 3.30","Act 2: Wiki says TALK before Ancient Seal; Steam guide (titled 3.30; updated 16 Nov 2026) explicitly forbids TALKING or killing until The Darkness. The conflict has no 3.30-certified resolution."),"https://www.poewiki.net/wiki/Guide:All_Ears_achievement"]
+ [tr("Act 2: Wiki ให้คุย Bandits ก่อน Ancient Seal แต่คู่มือ Steam (ชื่อ 3.30; อัปเดต 29 พ.ย. 2026) ห้ามทั้งคุยและฆ่าจนกว่า The Darkness จะเกิด · ไม่มีวิธีที่รับรองกับ 3.30","Act 2: Wiki says TALK before Ancient Seal; Steam guide (titled 3.30; updated 29 Nov 2026) explicitly forbids TALKING or killing until The Darkness. The conflict has no 3.30-certified resolution."),"https://www.poewiki.net/wiki/Guide:All_Ears_achievement"]
  ].forEach(([copy,url])=>{const p=el("p",copy),a=el("a",tr("ดูแหล่งอ้างอิง","View source"));a.href=url;a.target="_blank";a.rel="noopener noreferrer";p.append(document.createTextNode(" · "),a);sourceBody.append(p);});
  sourceAlert.append(sourceBody);hero.append(sourceAlert);
  const prep=el("details",undefined,"hubRunPreflight");prep.dataset.preflight="achievement-100";
@@ -229,7 +245,7 @@ function renderSummary(){
  const checklist=el("ul",undefined);
  [[ "Ruthless: คู่มือ PoE Wiki ระบุว่า Vaal Side Area ไม่เกิดในโหมดนี้ จึงไม่ควรใช้เส้นทางนี้เป็นหลักฐานว่าจะเก็บ No Stone Unturned ครบ", "Ruthless: the PoE Wiki says Vaal Side Areas do not spawn in this mode. This route cannot certify No Stone Unturned here." ],
  [ "Act 1: มีรายงานว่า Fairgraves อาจคุยไม่ได้ในแพตช์ 3.29 ทำให้ All Ears ขาดหัวข้อ #34–38 · ยังไม่มีผลตรวจเกม 3.29 ครบทุกสถานะ", "Act 1: Fairgraves dialogue #34–38 was reportedly unavailable in patch 3.29; the issue is not fully reproduced across all 3.29 character states." ],
- [ "Act 2: Wiki ให้คุยก่อน Seal; คู่มือ Steam (ชื่อ 3.30; อัปเดต 16 พ.ย. 2026) ห้ามทั้งคุยและฆ่าก่อน The Darkness · สองคำสั่งทำพร้อมกันไม่ได้ ต้องอ่านจุดตรวจและรับความเสี่ยงก่อนเปิด Seal", "Act 2: Wiki says talk before Seal; Steam guide (titled 3.30; updated 16 Nov 2026) explicitly forbids both talking and killing before The Darkness. These conflict; review the risk before opening Seal." ],
+ [ "Act 2: Wiki ให้คุยก่อน Seal; คู่มือ Steam (ชื่อ 3.30; อัปเดต 29 พ.ย. 2026) ห้ามทั้งคุยและฆ่าก่อน The Darkness · สองคำสั่งทำพร้อมกันไม่ได้ ต้องอ่านจุดตรวจและรับความเสี่ยงก่อนเปิด Seal", "Act 2: Wiki says talk before Seal; Steam guide (titled 3.30; updated 29 Nov 2026) explicitly forbids both talking and killing before The Darkness. These conflict; review the risk before opening Seal." ],
  [ "เปิด Quest Log และหน้า Achievement ในเกมเพื่อเทียบยอดจริง · เครื่องหมายในเว็บเป็นเพียงบันทึกของคุณ", "Open the in-game Quest Log and Achievement panel to compare real counts. Website checkmarks are manual notes, not game verification." ]].forEach(([th,en])=>checklist.append(el("li",tr(th,en))));
  prep.append(checklist);
  const link=el("a","PoE Wiki: Ruthless mode");link.href="https://www.poewiki.net/wiki/Ruthless_mode";link.target="_blank";link.rel="noopener noreferrer";
@@ -282,7 +298,7 @@ function reportDraft(type,id,act,phase){
 function reportLink(type,id,act,phase){
  const link=el("a",tr("รายงานข้อมูลผิด (ต้องเข้าสู่ระบบ GitHub)","Report an issue (GitHub login required)"),"hubReport");
  const url=new URL("https://github.com/zatanz/ggg/issues/new");
- url.searchParams.set("title","PoE companion: "+type+" "+(id??phase));
+ url.searchParams.set("title","[PoE All Ears R11] "+type+" "+(id??phase));
  url.searchParams.set("body",reportDraft(type,id,act,phase));
  link.href=url.toString();link.target="_blank";link.rel="noopener noreferrer";return link;
 }
@@ -468,7 +484,7 @@ function criticalPanel(act){
   if(stage.sourceConflict){
     const conflict=el("div",undefined,"hubResearchConflict");
     conflict.dataset.conflict=stage.sourceConflict.kind;
-    conflict.append(el("strong",tr("ข้อมูลจากสองคู่มือไม่ตรงกัน — ห้ามถือว่าเส้นทางนี้ปลอดภัย","Conflicting sources · do not assume this route is safe")),el("p",en?"PoE Wiki asks you to TALK to every Bandit before the Ancient Seal. Steam guide (titled 3.30; updated 16 Nov 2026) explicitly says DO NOT TALK TO OR KILL a Bandit before The Darkness. The orders conflict; no 3.30 game test resolves which path works.":stage.sourceConflict.summary));
+    conflict.append(el("strong",tr("ข้อมูลจากสองคู่มือไม่ตรงกัน — ห้ามถือว่าเส้นทางนี้ปลอดภัย","Conflicting sources · do not assume this route is safe")),el("p",en?"PoE Wiki asks you to TALK to every Bandit before the Ancient Seal. Steam guide (titled 3.30; updated 29 Nov 2026) explicitly says DO NOT TALK TO OR KILL a Bandit before The Darkness. The orders conflict; no 3.30 game test resolves which path works.":stage.sourceConflict.summary));
     const steam=el("a",tr("คู่มือ Steam","Steam guide"));steam.href=stage.sourceConflict.sourceA;steam.target="_blank";steam.rel="noopener noreferrer";
     const wiki=el("a","PoE Wiki");wiki.href=stage.sourceConflict.sourceB;wiki.target="_blank";wiki.rel="noopener noreferrer";
     const refs=el("div",undefined,"hubConflictLinks");refs.append(steam,wiki);conflict.append(refs);inside.append(conflict);
@@ -631,7 +647,7 @@ function actSteamGuide(act){
  const review=checklistReview;
  const questKey=act+":"+phase.id;
  const questConfirmed=review.confirmedStages?.[questKey]===true;
- const box=el("section",undefined,"hubWalkthrough");box.dataset.steamAct=String(act);box.dataset.phase=phase.id;
+ const box=el("section",undefined,"hubWalkthrough");box.dataset.steamAct=String(act);box.dataset.phase=phase.id;journalFrame(box);
  const header=el("div",undefined,"hubWalkHeader");
  const phaseCount={ears:phase.dialogueIds||[],lore:phase.loreIds||[],waypoints:phase.waypointIds||[],sidequests:phase.sidequestIds||[]};
  const checkedGroups={ears:allEars,lore:allLore,waypoints:allWaypoints,sidequests:allSidequests};
@@ -668,7 +684,7 @@ function actSteamGuide(act){
       "กำลังข้ามจุดเสี่ยงที่ยังไม่บันทึก "+toWarn.length+" ช่วง\nจุดแรก: "+first.stop+"\n\nการเปลี่ยนหน้าไม่ได้ยืนยันว่าปลอดภัย ต้องการข้ามไปดูช่วงอื่นหรือไม่?",
       "You are skipping "+toWarn.length+" unchecked STOP checkpoint(s).\nFirst: "+(first.stopEN||first.stop)+"\n\nNavigation is not proof of quest safety. Jump anyway?"
     );
-    const origin=focusControl==="select"?select:document.activeElement;
+    const origin=document.activeElement?.closest(".vdRouteJournal")?document.activeElement:focusControl==="select"?select:document.activeElement;
     select.value=String(chosen);
     confirmStop(msg,origin,()=>{
      state.skippedRisk={act,from:toWarn[0].id,count:toWarn.length};
@@ -724,7 +740,12 @@ function actSteamGuide(act){
  const jump=el("button",tr("ไปช่วงแรกที่ยังขาด","First incomplete step"),"hubJumpMissing");jump.type="button";
  jump.dataset.jumpIncomplete="true";jump.disabled=start<0||chosen===start;
  jump.onclick=()=>goto(start<0?0:start,true,"task");
- control.append(position,select);
+ const stepPicker=el("div",undefined,"vdStepSelect");
+ const compactStep=el("span",tr("เปลี่ยนช่วง","Change step")+" · "+(chosen+1)+" / "+phases.length,"vdStepShort");
+ const selectedStep=el("span",select.options[chosen].textContent,"vdStepFull");
+ compactStep.setAttribute("aria-hidden","true");selectedStep.setAttribute("aria-hidden","true");
+ select.title=select.options[chosen].textContent;
+ stepPicker.append(select,selectedStep,compactStep);control.append(position,stepPicker);
  const status=el("div",undefined,"hubWalkStageProgress");status.dataset.phaseProgress=phase.id;
  if(phase.requiresManualConfirmation){
   // Acknowledging a source conflict is not an achievement mark or a completed quest.
@@ -739,7 +760,7 @@ function actSteamGuide(act){
  }
  control.append(status);
  header.append(control);
- box.append(header);
+ let skippedNotice;
  if(state.skippedRisk?.act===act){
   const skipped=state.skippedRisk,first=phases.findIndex(p=>p.id===skipped.from),origin=phases[first];
   if(origin&&first>=0){
@@ -750,12 +771,13 @@ function actSteamGuide(act){
    const review=el("button",tr("กลับไปตรวจจุดแรก","Review first missed checkpoint"));review.type="button";
    review.onclick=()=>{state.skippedRisk=null;goto(first,false,"task");};
    notice.append(review,el("small",tr("การเลื่อนหน้าคู่มือไม่เปลี่ยนสถานะเควสต์ในเกม · ยังไม่ใช่หลักฐานว่าเก็บครบ","Guide navigation does not change game quest states or certify achievement completion.")));
-   box.append(notice);
+   skippedNotice=notice;
   }
  }
  const head=el("div",undefined,"hubWalkFocus");
- head.append(el("h2",descEN()?(phase.headingEN||("Route step: "+phase.place)):phase.heading));
- const location=el("p",tr("พื้นที่: ","Area: ")+gameName(phase.place)+" · "+tr("เควสต์: ","Quest: ")+gameName(phase.quest),"hubQuestLocation");
+ head.append(el("span","Act "+["","I","II","III","IV","V","VI","VII","VIII","IX","X"][Number(act)],"vdActSeal"),el("h2",descEN()?(phase.headingEN||("Route step: "+phase.place)):phase.heading));
+ const location=el("p",undefined,"hubQuestLocation");
+ location.append(el("strong",tr("พื้นที่: ","Area: ")),el("span",gameName(phase.place)+" · "+tr("เควสต์: ","Quest: ")+gameName(phase.quest)));
  if(phase.keyItems?.length){
   const items=el("div",undefined,"hubQuestItems");
   items.append(el("strong",tr("ไอเท็มสำคัญ: ","Key items: ")));
@@ -763,6 +785,7 @@ function actSteamGuide(act){
   const note=el("small",tr("ชื่อไทยเป็นคำแปลประกอบ ไม่ใช่ชื่อทางการในเกม","Thai terms are editorial aids, not verified in-game names"),"hubSubtle");items.append(note);head.append(items);
  }
  box.append(head);
+ if(skippedNotice)box.append(skippedNotice);
  const questStatus=el("label",undefined,"hubQuestConfirmation");
  const questCheck=el("input");questCheck.type="checkbox";questCheck.checked=questConfirmed;
  questCheck.addEventListener("change",()=>{
@@ -782,13 +805,41 @@ function actSteamGuide(act){
  const instructions=descEN()?(phase.actionsEN||["Check all source-linked NPC and lore entries in this stage.","Review the original Thai quest-state conditions below before changing game state."]):phase.actions;
  instructions.forEach(txt=>actions.append(el("li",txt)));
  const fullSteps=el("details",undefined,"hubWalkInstructions");
- fullSteps.append(el("summary",tr("ดูขั้นตอนทั้งหมด · ","All instructions · ")+instructions.length+tr(" ข้อ"," steps")),actions);
- focus.append(fullSteps,location);
+ const fullStepsLabel=el("summary");
+ fullStepsLabel.append(el("span",tr("ดูขั้นตอนทั้งหมด · ","All instructions · ")+instructions.length+tr(" ข้อ",instructions.length===1?" step":" steps")));
+ fullSteps.append(fullStepsLabel,actions);
+ if(instructions.length===1){
+  focus.append(el("div",undefined,"vdObjective"));
+  focus.lastElementChild.append(el("strong",tr("เป้าหมาย","Objective")),el("p",instructions[0]));
+ }
+ focus.append(location);
+ if(phase.visitNote){
+  const visit=el("aside",undefined,"hubVisitNote");
+  const visitLabel=phase.visitSideQuest?tr("เควสต์เสริม · No Loose Ends","Side quest · No Loose Ends"):tr("การเดินทางรอบนี้","This visit");
+  visit.setAttribute("aria-label",visitLabel);
+  visit.append(el("strong",visitLabel),el("p",tr(...phase.visitNote)));
+  const steam="https://steamcommunity.com/sharedfiles/filedetails/?id=2948321869";
+  const wiki="https://www.poewiki.net/wiki/Guide:All_Ears_achievement";
+  const visitSources=phase.visitSourceCheck?[["Steam 3.30",steam],["PoE Wiki",wiki+"#Act_7"]]:
+    phase.banditSourceCheck?[["Steam 3.30",steam],["Player reports",steam+"#comments"],["PoE Wiki",wiki+"#Act_2"]]:
+    phase.braceletSourceCheck?[["PoE Wiki",wiki+"#Act_3"]]:
+    phase.act10SourceCheck?[["Steam 3.30",steam],["PoE Wiki",wiki+"#Act_10"],["PoEDB", "https://poedb.tw/us/Act_10"]]:[];
+  if(visitSources.length){
+   const sources=el("p");
+   for(const [name,url] of visitSources){
+    if(sources.childElementCount)sources.append(" · ");
+    const link=el("a",name);link.href=url;sources.append(link);
+   }
+   visit.append(sources);
+  }
+  focus.append(visit);
+ }
+ // Less-frequent controls follow the current task and the primary step navigation.
  if(phase.requiresManualConfirmation)focus.append(questStatus);
  const charId=active()?.id;
  const previous=lastInlineMark?.act===act&&lastInlineMark.index===chosen&&lastInlineMark.charId===charId&&
    checkedGroups[lastInlineMark.type].has(lastInlineMark.id)?lastInlineMark:null;
- let inline,advance,itemWarning,itemCaution;
+ let inline,advance,itemWarning,itemCaution,taskContext,stopReport;
  if(current){
   const item=collections[current.type].find(x=>x.id===current.id);
   const taskHeading=el("div",undefined,"hubTaskHeading");
@@ -799,15 +850,28 @@ function actSteamGuide(act){
    const details=itemGuide(current.type,item),{guide}=details;
    const facts=el("dl",undefined,"hubCurrentTaskFacts");
    for(const [caption,value] of [
-     [tr("ต้องทำอะไร","Do this"),instructions.includes(guide?.action)?null:guide?.action],
+     [tr("ต้องทำอะไร","Do this"),instructions.length===1&&instructions.includes(guide?.action)?null:guide?.action],
      [tr("ไปที่ไหน / คุยกับใคร","Where / who"),guide?.location],
      [tr("ทำเมื่อไร","When"),guide?.unlock]
    ]){
     if(!value)continue;
     const pair=el("div",undefined,"hubCurrentTaskFact");
+     const genericTiming=caption==="When"&&value===("At quest step: "+phase.headingEN+". Open the linked quest-stage instructions before changing quest state.");
+    if(caption!==tr("ไปที่ไหน / คุยกับใคร","Where / who")&&!genericTiming)pair.dataset.primaryFact="true";
     pair.append(el("dt",caption),el("dd",value));facts.append(pair);
    }
-   if(facts.childElementCount)focus.append(facts);
+   if(facts.childElementCount){
+    const primary=[...facts.querySelectorAll("[data-primary-fact]")];
+    if(primary.length){
+     const objective=el("dl",undefined,"hubCurrentTaskFacts hubPrimaryTaskFact");
+     objective.append(...primary);focus.append(objective);
+    }
+    if(facts.childElementCount){
+     const context=el("details",undefined,"hubWalkInstructions hubTaskContext");
+     context.append(el("summary",tr("รายละเอียดของรายการ","More about this task")),facts);
+     taskContext=context;
+    }
+   }
    if(guide?.caution){
     itemCaution=guide.caution;
     itemWarning=el("div",undefined,"hubInlineWarning");
@@ -819,8 +883,8 @@ function actSteamGuide(act){
    const mark=el("label",undefined,"hubInlineMark");
    const checkbox=itemCheckbox(current.type,item,false,details,{act,index:chosen,charId});
    if(itemWarning)checkbox.setAttribute("aria-describedby",itemWarning.id);
-   checkbox.setAttribute("aria-label",tr("ทำในเกมแล้วจึงติ๊กตรงนี้","Mark here after completing in-game")+" — "+label(item,current.type));
-   mark.append(checkbox,el("span",tr("ทำในเกมแล้วจึงติ๊กตรงนี้","Mark here after completing in-game")));
+   checkbox.setAttribute("aria-label",tr("ทำในเกมแล้วจึงติ๊กตรงนี้","Mark only after completing in game")+" — "+label(item,current.type));
+   mark.append(checkbox,el("span",tr("ทำในเกมแล้วจึงติ๊กตรงนี้","Mark only after completing in game")));
    inline.append(mark);
   }else{
    inline=el("p",tr("ไม่พบรายการต้นทางสำหรับรหัสนี้ กรุณาตรวจฐานข้อมูลก่อนทำเครื่องหมาย","The referenced entry is missing from source data; do not mark it until verified."),"hubSubtle");
@@ -868,11 +932,14 @@ function actSteamGuide(act){
    }
    if(pendingWaypointIds.length){const places=pendingWaypointIds.map(id=>X.waypoints.find(x=>x.id===id)?.name||"Waypoint #"+id);gate.append(el("div",tr("ยังไม่บันทึก ","Still unchecked: ")+pendingWaypointIds.length+tr(" Waypoint: "," Waypoint(s): ")+places.join(" / "),"hubStopPending"));}
    if(pendingManualReview)gate.append(el("div",tr("ยังไม่ได้ทำเครื่องหมายว่าตรวจคำแนะนำทั้งสองฝ่ายแล้ว","The conflicting sources have not yet been acknowledged"),"hubStopPending"));
-   const stopText=descEN()?(phase.stopEN||phase.stop):phase.stop;
-   if(itemCaution&&!stopText.includes(itemCaution.replace(/^STOP: /,"").replace(/\.$/,"")))gate.append(itemWarning);
-   gate.append(reportLink("stop",(phase.stopIds||[]).join(",")||null,act,phase.id));
+ const stopText=descEN()?(phase.stopEN||phase.stop):phase.stop;
+   const normalizedWarning=value=>value.toLowerCase().replace(/^stop[ :·—-]+/,"").replace(/[.!]+$/,"").trim();
+   if(itemCaution&&!normalizedWarning(stopText).includes(normalizedWarning(itemCaution)))gate.append(itemWarning);
+   stopReport=reportLink("stop",(phase.stopIds||[]).join(",")||null,act,phase.id);
    gate.id="hubCurrentStop";
-   focus.append(gate);
+   // Show the route stop just after the location, before optional instructions and navigation.
+   // Moving the actual node keeps keyboard order and aria-describedby consistent with the screen.
+   location.after(gate);
    const checkbox=inline.querySelector("input");
    if(checkbox)checkbox.setAttribute("aria-describedby",gate.id);
  }else if(itemWarning)focus.append(itemWarning);
@@ -893,11 +960,17 @@ function actSteamGuide(act){
  const stageLinks=el("div",undefined,"hubStageLinks");
  const resume=el("button",tr("ต่อจากช่วงล่าสุด","Continue from last viewed step"),"hubResume");
  resume.type="button";resume.onclick=focusQuest;
- stageLinks.append(prev,next,jump,resume);
+ const stepPair=el("div",undefined,"vdStepPair"),stepTools=el("div",undefined,"vdStepTools");
+ for(const [button,glyph] of [[prev,"‹"],[next,"›"]]){
+   const arrow=el("span",glyph,"vdStepArrow");arrow.setAttribute("aria-hidden","true");
+   const label=el("span",button.textContent,"vdStepLabel");
+   button.replaceChildren(...(button===prev?[arrow,label]:[label,arrow]));
+ }
+ stepPair.append(prev,next);stepTools.append(jump,resume);stageLinks.append(stepPair);header.append(stepTools);
  if(phase.sourceConflict){
    const conflict=el("div",undefined,"hubResearchConflict");conflict.dataset.conflict="steam-vs-wiki";
    conflict.append(el("strong",tr("คู่มือ Bandits สั่งตรงข้ามกัน · ยังไม่รับรอง 3.30","Bandit first-talk instructions directly conflict · 3.30 unverified")),
- el("p",descEN()?"PoE Wiki (2025) says TALK to every Bandit before activating the Ancient Seal. Steam guide (titled 3.30; updated 16 Nov 2026) explicitly says DO NOT TALK TO OR KILL Bandits until The Darkness. These instructions conflict; neither order is verified in PoE 3.30. Do not claim either guarantees All Ears.":phase.sourceConflict));
+ el("p",descEN()?"PoE Wiki (2025) says TALK to every Bandit before activating the Ancient Seal. Steam guide (titled 3.30; updated 29 Nov 2026) explicitly says DO NOT TALK TO OR KILL Bandits until The Darkness. Players have reported completing All Ears with the Steam guide in 3.30. The effect of speaking early was not tested separately.":phase.sourceConflict));
    if(descEN()){const original=el("details",undefined,"hubOriginalThai");original.lang="th";original.append(el("summary","Original Thai source note"),el("p",phase.sourceConflict));conflict.append(original);}
    const links=el("div",undefined,"hubConflictLinks");
    const steam=el("a",tr("คู่มือ Steam","Steam walkthrough"));steam.href=data.source;steam.target="_blank";steam.rel="noopener noreferrer";
@@ -963,12 +1036,19 @@ if(act==="9"&&phase.branchChoice){
   const list=el("ol");phase.actions.forEach(txt=>list.append(el("li",txt)));original.append(list);box.append(original);
  }
  focus.append(inline);
- if(!phase.requiresManualConfirmation)focus.append(questStatus);
- focus.append(reportLink(current?.type||"quest",current?.id,act,phase.id));
- focus.append(reportCopyDraft(current?.type||"quest",current?.id,act,phase.id));
  if(advance)confirmations.prepend(advance);
  if(confirmations.childElementCount)focus.append(confirmations);
- box.insertBefore(stageLinks,focus.nextSibling);
+ focus.append(stageLinks);
+ if(!phase.requiresManualConfirmation)focus.append(questStatus);
+ focus.append(fullSteps);
+ if(taskContext)focus.append(taskContext);
+ focus.append(header);
+ const feedback=el("details",undefined,"hubWalkInstructions hubTaskFeedback");
+ feedback.append(el("summary",tr("แจ้งปัญหาในช่วงนี้","Report an issue with this step")));
+ if(stopReport){stopReport.textContent=tr("แจ้งปัญหาจุด STOP (GitHub)","Report a STOP issue (GitHub)");feedback.append(stopReport);}
+ feedback.append(reportLink(current?.type||"quest",current?.id,act,phase.id),
+  reportCopyDraft(current?.type||"quest",current?.id,act,phase.id));
+ focus.append(feedback);
  const taskNav=el("div",undefined,"hubWalkTaskNav");taskNav.setAttribute("role","group");taskNav.setAttribute("aria-label",tr("รายการในช่วงปัจจุบัน","Tasks in this step"));
  for(const [type,ids] of Object.entries(phaseCount)){
    if(!ids.some(id=>current?.type!==type||current.id!==id))continue;
@@ -1156,7 +1236,7 @@ function epilogueRoute(target){
 function routeEvidencePanel(act){
  const issues={
   "1":[["Fairgraves #34–38 · current 3.29 reports","Fairgraves #34–38 · รายงานใน 3.29","Community reports describe five inaccessible Fairgraves/Bestel dialogues after the Act 1 rework. If the NPC cannot be spoken to, do not mark these as heard or assume the achievement is possible on this league character.","มีรายงานว่าการปรับเควสต์ Act 1 ทำให้บทสนทนา Fairgraves/Bestel 5 รายการเข้าไม่ถึง หากคุยไม่ได้ อย่าติ๊กว่าได้ฟังแล้ว และอย่าสรุปว่าตัวละครในลีกนี้เก็บ All Ears ได้แน่นอน","https://steamcommunity.com/sharedfiles/filedetails/?id=2948321869"]],
-  "2":[["Bandits / The Darkness","Bandits / The Darkness","PoE Wiki: talk to each Bandit before the Ancient Seal, but do not kill before The Darkness. Steam guide (titled 3.30; updated 16 Nov 2026) explicitly says DO NOT KILL OR TALK to any Bandit until The Darkness. These are conflicting first-talk instructions without a verified 3.30 resolution. In the local tracker, #101 is Eramir: Oak after Alira, #102 is Oak: The Darkness, and #103 is Eramir: Bandit Lords. PoE Wiki's 101–103 are row numbers with different meanings. Patch 3.30 remains untested.","PoE Wiki: คุย Bandits ทุกคนก่อนเปิด Ancient Seal และยังไม่ฆ่าจนกว่าจะเก็บ The Darkness ส่วนคู่มือ Steam (ชื่อ 3.30; อัปเดต 16 พ.ย. 2026) ห้ามชัดเจนทั้งคุยและฆ่า Bandits ก่อน The Darkness จึงขัดแย้งกันตรงเวลาเริ่มคุยอย่างแท้จริง ไม่สามารถทำตามสองคู่มือพร้อมกันในตัวละครเดียวได้ ต้องตรวจบทสนทนาในเกมก่อนตัดสินใจ และแยกเลขฐานข้อมูล: #101 Eramir: Oak หลังฆ่า Alira, #102 Oak: The Darkness, #103 Eramir: Bandit Lords (เลขแถว Wiki 101–103 ไม่ใช่ ID เดียวกัน) · ยังไม่รับรอง 3.30","https://www.poewiki.net/wiki/Guide:All_Ears_achievement"],["Steam 3.30 guide route","ลำดับตามคู่มือ Steam ชื่อ 3.30","Compare the historical Steam and Wiki routes before irreversible Bandit choices; neither is gameplay-certified for 3.30.","เทียบลำดับจากคู่มือ Steam กับ Wiki ก่อนตัดสินใจฆ่าหรือช่วย ทั้งคู่ยังไม่มีผลทดสอบครบใน 3.30","https://steamcommunity.com/sharedfiles/filedetails/?id=2948321869"]],
+  "2":[["Bandits / The Darkness","Bandits / The Darkness","PoE Wiki: talk to each Bandit before the Ancient Seal, but do not kill before The Darkness. Steam guide (titled 3.30; updated 29 Nov 2026) explicitly says DO NOT KILL OR TALK to any Bandit until The Darkness. These are conflicting first-talk instructions without a verified 3.30 resolution. In the local tracker, #101 is Eramir: Oak after Alira, #102 is Oak: The Darkness, and #103 is Eramir: Bandit Lords. PoE Wiki's 101–103 are row numbers with different meanings. Patch 3.30 remains untested.","PoE Wiki: คุย Bandits ทุกคนก่อนเปิด Ancient Seal และยังไม่ฆ่าจนกว่าจะเก็บ The Darkness ส่วนคู่มือ Steam (ชื่อ 3.30; อัปเดต 29 พ.ย. 2026) ห้ามชัดเจนทั้งคุยและฆ่า Bandits ก่อน The Darkness จึงขัดแย้งกันตรงเวลาเริ่มคุยอย่างแท้จริง ไม่สามารถทำตามสองคู่มือพร้อมกันในตัวละครเดียวได้ ต้องตรวจบทสนทนาในเกมก่อนตัดสินใจ และแยกเลขฐานข้อมูล: #101 Eramir: Oak หลังฆ่า Alira, #102 Oak: The Darkness, #103 Eramir: Bandit Lords (เลขแถว Wiki 101–103 ไม่ใช่ ID เดียวกัน) · ยังไม่รับรอง 3.30","https://www.poewiki.net/wiki/Guide:All_Ears_achievement"],["Steam 3.30 guide route","ลำดับตามคู่มือ Steam ชื่อ 3.30","Compare the historical Steam and Wiki routes before irreversible Bandit choices; neither is gameplay-certified for 3.30.","เทียบลำดับจากคู่มือ Steam กับ Wiki ก่อนตัดสินใจฆ่าหรือช่วย ทั้งคู่ยังไม่มีผลทดสอบครบใน 3.30","https://steamcommunity.com/sharedfiles/filedetails/?id=2948321869"]],
   "7":[["Yeena / Helena timing","จังหวะ Yeena / Helena","Source guides differ on several before/after conversations. Check the current STOP step before entering the next area.","คู่มือเก่ามีจังหวะบทสนทนาบางจุดไม่ตรงกัน ตรวจจุดหยุดก่อนเข้าพื้นที่ถัดไป","https://www.poewiki.net/wiki/Guide:All_Ears_achievement"]],
   "9":[["Irasha / Tasuni branch","ทางเลือก Irasha / Tasuni","The legacy #443/#444 identifiers describe one ruler branch. Do not assume a complete 484/484 check proves the alternate route.","ID #443/#444 ในข้อมูลเดิมอ้างถึงทางเลือกผู้ปกครองฝั่งหนึ่ง ห้ามถือว่าติ๊ก 484/484 แล้วยืนยันอีกทางเลือกได้","https://www.poewiki.net/wiki/Guide:All_Ears_achievement"]]
  };
@@ -1206,7 +1286,81 @@ const searchLabel=el("label",tr("ค้นหาใน Act นี้","Search th
 searchLabel.append(search);filterLabel.append(filter);filters.append(searchLabel,filterLabel);reference.append(filters);
 const actMission=journeyActGuide(act);
 if(["1","2","3","4","5","6","7","8","9","10"].includes(act)){
- const route=actSteamGuide(act);if(route)panel.append(route);
+ const route=actSteamGuide(act);
+ if(route){
+  panel.append(route);
+  const currentStep=route.querySelector(".hubWalkNavigator select");
+  if(currentStep){
+   const journal=el("nav",undefined,"vdRouteJournal");
+   const heading=tr("Act "+act+" · เส้นทาง","Act "+act+" · Route");
+   journal.setAttribute("aria-label",heading);
+   journal.append(el("h3",heading));journalFrame(journal);
+   const phases=window.POE_STEAM_WALK.acts[act], selected=Number(currentStep.value), marks={
+    dialogueIds:new Set(entries("ears")),loreIds:new Set(entries("lore")),
+    waypointIds:new Set(entries("waypoints")),sidequestIds:new Set(entries("sidequests"))
+   }, confirmations=currentReview().confirmedStages||{};
+   const pages=el("ol");
+   for(let index=0;index<phases.length;index++){
+    const phase=phases[index], item=el("li");
+    const text=descEN()?(phase.headingEN||phase.quest||phase.place):(phase.heading||phase.place);
+    const button=el("button");
+    button.type="button";
+    const stateMark=el("span",undefined,"vdRouteState");stateMark.setAttribute("aria-hidden","true");
+    button.append(el("span",text,"vdRouteTitle"),stateMark);
+    const pending=Object.entries(marks).some(([field,done])=>(phase[field]||[]).some(id=>!done.has(id)));
+    const reviewPending=phase.requiresManualConfirmation&&confirmations[act+":"+phase.id]!==true;
+    const hasWork=Object.keys(marks).some(field=>phase[field]?.length)||phase.requiresManualConfirmation;
+    const checkedStop=(phase.stopIds||[]).every(id=>marks.dialogueIds.has(id))&&(phase.stopWaypointIds||[]).every(id=>marks.waypointIds.has(id));
+    if(index===selected)button.setAttribute("aria-current","step");
+    if(hasWork&&!pending&&!reviewPending&&checkedStop){
+     button.dataset.checked="true";stateMark.textContent="✓";
+     button.setAttribute("aria-label",text+" · "+tr("ติ๊กครบในคู่มือ","Checklist marked"));
+    }
+    if(currentStep.options[index]?.dataset.stopPending==="true"){
+     button.dataset.risk="true";stateMark.textContent="♦";
+     button.setAttribute("aria-label",text+" · "+tr("ยังมีจุด STOP","STOP pending"));
+    }
+    button.onclick=()=>{
+     if(index===selected){focusQuest();return;}
+     currentStep.value=String(index);
+     currentStep.dispatchEvent(new Event("change",{bubbles:true}));
+    };
+    item.append(button);pages.append(item);
+   }
+   journal.append(pages);
+   panel.insertBefore(journal,route);
+   const fitJournalRows=()=>{
+    if(!pages.isConnected||!pages.clientWidth)return;
+    const style=getComputedStyle(pages),limit=parseFloat(style.maxHeight);
+    const padding=parseFloat(style.paddingBottom),top=pages.getBoundingClientRect().top;
+    let lastEdge=0;
+    for(const row of pages.children){
+     const edge=row.getBoundingClientRect().bottom-top+pages.scrollTop;
+     if(edge+padding>limit)break;
+     lastEdge=edge;
+    }
+    const desired=lastEdge?Math.ceil(lastEdge+padding)+"px":"";
+    if(pages.style.blockSize!==desired)pages.style.blockSize=desired;
+    const current=pages.querySelector('[aria-current="step"]'),list=pages.getBoundingClientRect();
+    const bottom=current?.getBoundingClientRect().bottom;
+    if(bottom>list.bottom-padding)pages.scrollTop+=bottom-list.bottom+padding;
+   };
+   let journalWidth,fitPending=false;
+   const queueJournalFit=()=>{
+    if(fitPending||!pages.isConnected)return;
+    fitPending=true;
+    requestAnimationFrame(()=>{fitPending=false;fitJournalRows();});
+   };
+   // Defer geometry writes outside the observed frame (notably WebKit).
+   journalLayoutObserver=new ResizeObserver(([entry])=>{
+    if(journalWidth===entry.contentRect.width)return;
+    journalWidth=entry.contentRect.width;
+    queueJournalFit();
+   });
+   journalLayoutObserver.observe(journal);
+   document.fonts.ready.then(queueJournalFit);
+  }
+ }
  const moreMission=el("details",undefined,"hubActSummaryMore");moreMission.dataset.actSummary=act;
  moreMission.append(el("summary",tr("ดูภาพรวม 4 Achievement / รายการที่ยังขาด","View four-achievement overview and remaining tasks")),actMission);
  reference.append(moreMission);
@@ -1256,8 +1410,8 @@ function safetyPanel(){
  const wrap=el("div",undefined,"hubPanel");
  wrap.append(
    el("h3",tr("ก่อนตัดสินใจกับ Bandits · ตรวจ The Darkness","Before choosing Bandits · check The Darkness")),
-   el("p",tr("PoE Wiki ให้คุย Bandits ก่อน Ancient Seal แต่คู่มือ Steam (ชื่อ 3.30; อัปเดต 16 พ.ย. 2026) ห้ามคุยและฆ่าก่อน The Darkness · ลำดับแรกพบขัดแย้งกันโดยตรง ยังไม่มีผลทดสอบ 3.30 ยืนยันทางใด บันทึกเฉพาะสิ่งที่พบจริงและตรวจบทสนทนาก่อนฆ่าหรือช่วย",
-     "PoE Wiki says TALK to Bandits before Ancient Seal, but Steam guide (titled 3.30; updated 16 Nov 2026) explicitly says DO NOT TALK or KILL before The Darkness. The instructions conflict; no route is verified for 3.30. Record only observed dialogue, and review before killing or helping."),"hubSubtle")
+   el("p",tr("PoE Wiki ให้คุย Bandits ก่อน Ancient Seal แต่คู่มือ Steam (ชื่อ 3.30; อัปเดต 29 พ.ย. 2026) ห้ามคุยและฆ่าก่อน The Darkness · ลำดับแรกพบขัดแย้งกันโดยตรง ยังไม่มีผลทดสอบ 3.30 ยืนยันทางใด บันทึกเฉพาะสิ่งที่พบจริงและตรวจบทสนทนาก่อนฆ่าหรือช่วย",
+     "PoE Wiki says TALK to Bandits before Ancient Seal, but Steam guide (titled 3.30; updated 29 Nov 2026) explicitly says DO NOT TALK or KILL before The Darkness. The instructions conflict; no route is verified for 3.30. Record only observed dialogue, and review before killing or helping."),"hubSubtle")
  );
  wrap.append(el("p",tr(
    "สำคัญสำหรับ All Ears: คู่มือปี 2025 อธิบายหัวข้อ Eramir หลังฆ่า Bandits ตัวแรก ตัวที่สอง และหลังฆ่าครบทั้งสาม หากเลือกช่วย Bandit เส้นทางนี้จะใช้ตามลำดับเดียวกันไม่ได้ และยังไม่มีหลักฐานทดสอบในโปรเจกต์ว่า Book of Reform กู้หัวข้อที่พลาดไปใน 3.30 ได้",
@@ -1342,11 +1496,16 @@ function saveReview(review){const c=active(),raw=safeParse(HUB),s=raw&&raw.schem
 function reviewPanel(){const panel=section(tr("ตรวจยอด Achievement กับเกม","Compare achievement counts with your game"));
 panel.append(el("p",tr("กรอกยอด Achievement ที่เกมแสดง แล้วเทียบกับจำนวนที่ติ๊กไว้ในเว็บ · หากไม่ตรง ให้ย้อนตรวจรายการก่อนหน้า เว็บไม่รู้ว่าชิ้นใดเกมยังไม่นับ","Enter the achievement count shown in-game and compare it with your marked entries. If they differ, review previous steps; this site cannot identify which items the game did not count."),"hubSubtle"));
 if(state.reviewType==="waypoints")panel.append(el("p",tr("Locomancer: 89 Waypoint จากฐานเดิม + Karui Shores 1 จุดที่บันทึกแยกใน Epilogue · ตรวจบนแผนที่ (U) และเทียบยอดเกมจริง","Locomancer: 89 legacy-mapped Waypoints plus one separate Karui Shores checkbox in Epilogue. Check the world map (U) and compare the real in-game total."),"hubNotice"));
-const controls=el("div",undefined,"hubControls"),select=el("select"),input=el("input"),cmp=el("button",tr("เปรียบเทียบยอด","Compare counts"));
+const controls=el("div",undefined,"hubControls hubCountControls"),select=el("select"),input=el("input"),cmp=el("button",tr("เปรียบเทียบยอด","Compare counts"));
 select.setAttribute("aria-label",tr("เลือก Achievement ที่จะตรวจ","Select achievement to compare"));Object.entries(names).forEach(([k,v])=>{const o=el("option",v);o.value=k;select.append(o)});select.value=state.reviewType;select.onchange=()=>{state.reviewType=select.value;state.gameCount="";renderView();};input.type="number";input.min="0";input.max=String(state.reviewType==="waypoints"?activeTotals.waypoints:totals[state.reviewType]);input.step="1";input.value=state.gameCount;input.placeholder=tr("จำนวนที่เกมแสดง","Count shown in-game");input.setAttribute("aria-label",tr("กรอกจำนวนที่เกมแสดง","Enter actual in-game count"));input.oninput=()=>state.gameCount=input.value;
 cmp.className="primary";const out=el("div");cmp.onclick=()=>{const n=Number(input.value);out.replaceChildren();if(input.value.trim()===""||!Number.isInteger(n)||n<0||n>(state.reviewType==="waypoints"?activeTotals.waypoints:totals[state.reviewType])){out.append(el("div",tr("กรอกจำนวนเต็มตั้งแต่ 0 ถึง ","Enter a whole number from 0 to ")+(state.reviewType==="waypoints"?activeTotals.waypoints:totals[state.reviewType]),"hubNotice"));return;}const checked=activeProgress(state.reviewType),diff=checked-n;const summary=el("div",tr("ที่ติ๊กในเว็บ: ","Marked in guide: ")+checked+tr(" / เกม: "," / in-game: ")+n+". "+(diff===0?tr("ยอดเท่ากัน แต่ยังต้องตรวจว่าทุกชิ้นถูกนับจริง","Counts match, but you still need to verify each item is counted in-game"):diff>0?tr("เว็บมากกว่าเกม ","Guide marks exceed game count by ")+diff+tr(" รายการ"," items"):tr("เกมมากกว่าเว็บ ","Game count exceeds guide marks by ")+(-diff)+tr(" รายการ"," items")),diff===0?"hubGood":"hubNotice");out.append(summary);const baseline=currentReview()?.baselines?.[state.reviewType];if(diff!==0&&baseline){const added=entries(state.reviewType).filter(id=>(state.reviewType!=="waypoints"||id!==90&&id!==91)&&!baseline.ids.includes(id)),addedKarui=state.reviewType==="waypoints"&&karuiMarked()&&baseline.karuiShores!==true,t=el("div",undefined,"hubSection");t.append(el("p",tr("รายการที่ติ๊กเพิ่มหลังจากครั้งล่าสุดที่ยอดตรงกัน ใช้ช่วยย้อนตรวจ ไม่ได้หมายความว่าเกมไม่นับรายการเหล่านี้:","Items marked since the last matching-count checkpoint. Use this list for review; it does not prove the game failed to count these entries:"),"hubSubtle"));const ul=el("ul");added.slice(0,45).forEach(id=>{const x=collections[state.reviewType].find(z=>z.id===id);if(x)ul.append(el("li",label(x,state.reviewType)))});if(addedKarui)ul.append(el("li","Karui Shores"));if(!added.length&&!addedKarui)ul.append(el("li",tr("ไม่มีรายการที่ติ๊กเพิ่มหลังจุดเทียบยอด ลองตรวจรายการก่อนหน้านั้นและรายการที่ยังค้าง","No new marks since your checkpoint. Review earlier and still-unchecked entries.")));t.append(ul);out.append(t);}};
 const checkpoint=el("button",tr("บันทึกจุดที่ยอดตรงกัน","Save matching-count checkpoint"));checkpoint.onclick=()=>{const n=Number(input.value),type=state.reviewType;if(input.value.trim()===""||!Number.isInteger(n)||n!==activeProgress(type)){alert(tr("บันทึกได้เมื่อยอดในเกมเท่ากับจำนวนที่ติ๊กไว้ในเว็บเท่านั้น","You can save a checkpoint only when the in-game count matches your guide marks."));return;}const s=currentReview();if(!s.baselines)s.baselines={};s.baselines[type]={count:n,ids:entries(type).filter(id=>type!=="waypoints"||id!==90&&id!==91),karuiShores:type==="waypoints"&&karuiMarked(),at:new Date().toISOString()};if(saveReview(s)){out.replaceChildren();out.append(el("div",tr("บันทึกจุดเทียบยอดแล้ว (ยืนยันเฉพาะตัวเลข ไม่ใช่การปลด Achievement)","Matching-count checkpoint saved (numbers only, not achievement unlock confirmation)."),"hubGood"));}};
-controls.append(select,input,cmp,checkpoint);panel.append(controls,out);
+const countSelect=el("label",undefined,"hubCountField");
+countSelect.append(el("span",tr("Achievement","Achievement")),select);
+const countInput=el("label",undefined,"hubCountField");
+countInput.append(el("span",tr("ยอดที่เกมแสดง","In-game count")),input);
+input.placeholder="0";
+controls.append(countSelect,countInput,cmp,checkpoint);panel.append(controls,out);
 const old=currentReview()?.baselines?.[state.reviewType];if(old)panel.append(el("p",tr("จุดเทียบยอดล่าสุด: ","Last matching checkpoint: ")+old.count+tr(" รายการ · "," entries · ")+old.at,"hubSubtle"));
 const safety=el("details",undefined,"hubChapter");safety.append(el("summary",tr("ตรวจจุดเสี่ยง Act 2 · Bandits / Ancient Seal","Review Act 2 risks · Bandits / Ancient Seal")),safetyPanel());
 panel.append(safety,exportPanel());return panel;}
@@ -1373,7 +1532,7 @@ records.forEach((c,i)=>{const id="hub-"+Date.now().toString(36)+"-"+i+"-"+Math.r
 try{localStorage.setItem(MAIN,JSON.stringify(newMain));localStorage.setItem(LORE,JSON.stringify(newLore));localStorage.setItem(EXTRA,JSON.stringify(newExtras));localStorage.setItem(HUB,JSON.stringify(newHub));localStorage.setItem(RULER,JSON.stringify(newRuler));localStorage.setItem(KARUI,JSON.stringify(newKarui));location.reload();}catch(e){originals.forEach(([k,v])=>{try{if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(_e){}});alert(tr("นำเข้าไม่สำเร็จ ระบบพยายามคืนข้อมูลเดิมแล้ว กรุณาตรวจ Backup ก่อนลองซ้ำ","Import failed. The app attempted to restore your previous data. Verify your backup before retrying."));}
 }catch(e){alert(tr("ไฟล์ Backup ไม่ถูกต้องหรือเกินขีดจำกัดตัวละคร","Invalid backup file or character limit exceeded."));}};
 row.append(exp,imp,file);panel.append(row);return panel;}
-function renderView(){const panel=$("hubView");panel.replaceChildren();
+function renderView(){journalLayoutObserver?.disconnect();const panel=$("hubView");panel.replaceChildren();
 const currentPatch=$("patch").value,preview330=currentPatch==="3.30"&&B.historicalReferenceEnabled?.()===true;
 if(state.tab==="ears"&&currentPatch==="legacy-3.9")return;
 if(currentPatch!=="legacy-3.9"&&state.tab!=="review"&&!preview330){
@@ -1402,10 +1561,27 @@ if(state.tab==="review"){
 }
 renderCategory(panel,state.tab);}
 function renderToolbar(){const t=$("hubToolbar");t.replaceChildren();
+const rail=$("vdActRail");
+if(rail){
+ rail.hidden=state.tab!=="route";
+ rail.replaceChildren();
+ if(!rail.hidden){
+  const acts=["I","II","III","IV","V","VI","VII","VIII","IX","X"];
+  rail.setAttribute("aria-label",tr("เลือก Act","Choose Act"));
+  acts.forEach((label,index)=>{
+   const value=String(index+1),button=el("button");
+   button.append(el("span","Act "+label,"vdRailLabel"));
+   button.type="button";button.dataset.act=value;
+   if(state.act===value)button.setAttribute("aria-current","step");
+   button.onclick=()=>{openJourneyScope(value);rail.querySelector('[data-act="'+value+'"]')?.focus({preventScroll:true});};
+   rail.append(button);
+  });
+ }
+}
 if(state.tab==="review")return;
 if(state.tab!=="route"){
 const pick=el("div",undefined,"hubCategoryPicker");pick.setAttribute("role","group");pick.setAttribute("aria-label",tr("เลือกประเภท Achievement","Choose achievement category"));
-Object.keys(names).forEach(type=>{const button=el("button",uiNames[type]);button.type="button";button.dataset.category=type;button.setAttribute("aria-pressed",String(state.tab===type));button.onclick=()=>openTab(type);pick.append(button);});
+Object.keys(names).forEach(type=>{const button=el("button",categoryName(type));button.type="button";button.dataset.category=type;button.setAttribute("aria-pressed",String(state.tab===type));button.onclick=()=>openTab(type);pick.append(button);});
 t.append(pick);
 }
 if(state.tab==="ears")return;
@@ -1419,10 +1595,29 @@ if(state.tab==="route"){
   const option=el("option",scopeName(scope));option.value=scope;
   (Number(scope)?acts:additional).append(option);
  }
- select.append(acts,additional);select.value=state.act;
- select.onchange=()=>{openJourneyScope(select.value);$("hubCampaignAct").focus({preventScroll:true});};
- picker.append(el("span",tr("Act หรือพื้นที่","Act or area")),select);
- t.append(picker);
+ select.append(acts,additional);select.value=state.act;select.title=select.selectedOptions[0]?.textContent||"";
+ select.onchange=()=>{
+  const menu=select.closest("#hubSettings");
+  openJourneyScope(select.value);
+  if(menu){
+   menu.open=false;
+   menu.querySelector(":scope > summary").focus({preventScroll:true});
+  }else $("hubCampaignAct").focus({preventScroll:true});
+ };
+ const row=el("div",undefined,"vdScopePicker");
+ const scopeDisplay=el("span",select.selectedOptions[0]?.textContent,"vdScopeValue");
+ scopeDisplay.setAttribute("aria-hidden","true");
+ const scopeField=el("span",undefined,"vdScopeField");
+ scopeField.append(select,scopeDisplay);
+ picker.append(el("span",tr("Act หรือพื้นที่","Act or area")),scopeField);
+ const actIndex=journeyScopes.indexOf(state.act);
+ for(const [delta,name,glyph] of [[-1,tr("Act หรือพื้นที่ก่อนหน้า","Previous Act or area"),"‹"],[1,tr("Act หรือพื้นที่ถัดไป","Next Act or area"),"›"]]){
+  const arrow=el("button",undefined,"vdScopeArrow"),icon=el("span",glyph);icon.setAttribute("aria-hidden","true");arrow.append(icon);arrow.type="button";arrow.dataset.scopeDirection=String(delta);
+  arrow.setAttribute("aria-label",name);arrow.disabled=!journeyScopes[actIndex+delta];
+  arrow.onclick=()=>{openJourneyScope(journeyScopes[actIndex+delta]);$("hubCampaignAct").focus({preventScroll:true});};
+  if(delta<0)row.append(arrow,picker);else row.append(arrow);
+ }
+ t.append(row);
  return;
 }
 const controls=el("div",undefined,"hubControls"),act=el("select"),status=el("select"),search=el("input");
@@ -1430,7 +1625,7 @@ act.setAttribute("aria-label",tr("เลือก Act หรือพื้น�
 const acts=[["all",tr("ทุก Act","All Acts")],...[1,2,3,4,5,6,7,8,9,10].map(a=>[String(a),"Act "+a]),["Labyrinth","Labyrinth"],["Vaal","Vaal Side Areas"],["Epilogue","Epilogue"]];
 acts.filter(([v])=>state.tab!=="route"||v!=="all").forEach(([v,label])=>{const o=el("option",label);o.value=v;act.append(o);});
 act.value=state.act;if(act.selectedIndex<0){act.value="all";state.act=act.value;}
-act.onchange=()=>{state.act=act.value;state.limit=40;renderView();renderSummary();};search.type="search";search.value=state.search;search.placeholder=tr("ค้นหาชื่อ NPC หัวข้อ หรือพื้นที่","Search NPCs, dialogue topics or areas");search.setAttribute("aria-label",tr("ค้นหา","Search"));search.oninput=()=>{state.search=search.value;state.limit=40;renderView();};
+act.onchange=()=>{state.act=act.value;state.limit=40;renderView();renderSummary();};search.type="search";search.value=state.search;search.placeholder=tr("ค้นหา…","Search…");search.setAttribute("aria-label",tr("ค้นหาชื่อ NPC หัวข้อ หรือพื้นที่","Search NPCs, dialogue topics or areas"));search.oninput=()=>{state.search=search.value;state.limit=40;renderView();};
 [["all",tr("ทั้งหมด (พร้อมสถานะ)","All items and statuses")],["todo",tr("ยังไม่เก็บ","Not collected")],["done",tr("เก็บแล้ว","Collected")]].forEach(([v,l])=>{const o=el("option",l);o.value=v;status.append(o);});status.value=state.status;status.setAttribute("aria-label",tr("ตัวกรองสถานะ","Filter by collection status"));status.onchange=()=>{state.status=status.value;state.limit=40;renderView();};
 controls.append(act,search,status);t.append(controls);}
 function openTab(tab){if(tab==="collection")tab=state.collectionType||"ears";
@@ -1444,10 +1639,11 @@ if(group==="route")state.act=state.routeAct;
 if(group==="collection")state.act=state.collectionAct;
 [...document.querySelectorAll("#hubNav button")].forEach(btn=>{const yes=btn.dataset.tab===group;btn.setAttribute("aria-pressed",String(yes));});
 $("hubCampaignIntro").hidden=tab!=="route";
-if(tab==="route")$("hubCampaignBar").append($("hubToolbar"));
+if(tab==="route")$("vdRouteControls").append($("hubToolbar"));
 else $("hubView").before($("hubToolbar"));
 $("hubView").setAttribute("role",tab==="ears"?"region":"main");
 $("hubView").hidden=tab==="ears"&&$("patch").value==="legacy-3.9";$("hubToolbar").hidden=tab==="review";state.limit=40;state.search="";renderToolbar();renderView();renderSummary();
+if(tab==="ears")document.dispatchEvent(new Event("poe-guide-language-changed"));
 try{history.replaceState(null,"","#"+tab);}catch(e){}
 }
 function refresh(){renderSummary();if(state.tab!=="ears")renderView();}
@@ -1470,10 +1666,27 @@ tabs.forEach(([id,label])=>{const b=el("button",label);b.type="button";b.dataset
  const guidance=choose("hubDescriptionLanguage",[["th","ไทย · คำอธิบาย"],["en","English · Instructions"]]);
  const namesChoice=choose("hubGameNames",[["en","English · In-game names"],["both","ไทย + English"],["th","ไทย · คำแปลประกอบ"]]);
  const languageNote=el("p",undefined,"hubLanguageNote");languagePanel.append(heading,languageChoices,languageNote);
- header.append(nav);
+ const quickLanguage=el("div",undefined,"vdQuickLanguage");
+ quickLanguage.setAttribute("role","group");
+ const languageButtons=["th","en"].map(code=>{
+  const button=el("button",code.toUpperCase());
+  button.type="button";button.lang=code;
+  button.setAttribute("aria-label",code==="th"?"TH · คำแนะนำภาษาไทย":"EN · English instructions");
+  button.onclick=()=>changeLanguage("description",code);
+  quickLanguage.append(button);
+  return button;
+ });
+ const ledger=el("div",undefined,"vdLedger");
+ const brand=el("div",undefined,"vdBrand"),title=header.querySelector("h1");
+ header.insertBefore(brand,title);
+ const leftFlank=el("span",undefined,"vdFlank vdFlankLeft"),rightFlank=el("span",undefined,"vdFlank vdFlankRight");
+ leftFlank.setAttribute("aria-hidden","true");rightFlank.setAttribute("aria-hidden","true");
+ brand.append(title,header.querySelector(".kicker"),leftFlank,rightFlank);
+ header.append(nav,quickLanguage,ledger);journalFrame(wrap);
  const updateLanguageLabels=()=>{
    const locale=LANG.get();document.documentElement.lang=locale.description;document.body.dataset.descriptionLang=locale.description;
    guidance.select.value=locale.description;namesChoice.select.value=locale.names;
+   document.dispatchEvent(new Event("poe-guide-language-changed"));
    languageTitle.textContent=tr("ตั้งค่าภาษาในการเล่น","Language and in-game terminology");
    languageSubtitle.textContent=tr("แยกคำแนะนำออกจากชื่อเควสต์/ไอเท็ม","Guidance language and game names are independent");
    guidance.title.textContent=tr("คำอธิบาย / วิธีเก็บ","Guidance / instructions");
@@ -1483,16 +1696,25 @@ tabs.forEach(([id,label])=>{const b=el("button",label);b.type="button";b.dataset
     "Thai names are editorial aids, not official game localization. All ten Acts have Thai and English quest-stage instructions, but patch-specific conditions still require in-game verification."
    );
    const title=header.querySelector("h1"),intro=header.querySelector("p");
-   if(title)title.textContent=tr("บันทึก Achievement","Achievement Companion");
+   if(title){title.textContent="PoE All Ears";title.lang="en";}
+   header.querySelector(".kicker").textContent=tr("คู่มือ Achievement · Path of Exile 1","Campaign achievement guide · Path of Exile 1");
+   languageButtons.forEach(button=>button.setAttribute("aria-pressed",String(button.lang===locale.description)));
+   const recordCount=Object.values(totals).reduce((n,value)=>n+value,0);
+   const routeCount=Object.values(window.POE_STEAM_WALK?.acts||{}).reduce((n,steps)=>n+steps.length,0);
+   const ledgerCopy=el("span",undefined,"vdLedgerCopy");
+   ledgerCopy.append(el("b",recordCount),document.createTextNode(tr(" รายการอ้างอิง"," records")+" · "),
+      el("b",routeCount),document.createTextNode(tr(" ขั้นตอน"," route steps")));
+   ledger.replaceChildren(ledgerCopy);
    if(intro)intro.textContent=tr("ทำตามช่วงเควสต์ทีละขั้น เก็บบทสนทนา Lore จุดวาร์ป และเควสต์รอง โดยดูคำเตือนก่อนข้ามเหตุการณ์ที่พลาดได้","Follow one quest stage at a time, collecting dialogue, Lore, Waypoints and side quests. Review STOP warnings before changing irreversible quest states.");
    skip.textContent=tr("ข้ามไปเนื้อหาหลัก","Skip to main content");
    nav.setAttribute("aria-label",tr("เมนูหลัก","Main navigation"));
    document.querySelector('.hubProfileLabel')?.replaceChildren(tr("ตัวละคร","Character"));
-   $("hubSettings")?.querySelector("summary").replaceChildren(tr("ตั้งค่า","Settings"));
+   const settingsSummary=$("hubSettings")?.querySelector("summary");
+   if(settingsSummary){const glyph=el("span","☰");glyph.setAttribute("aria-hidden","true");settingsSummary.replaceChildren(glyph,el("span",tr("เมนูและการตั้งค่า","Menu and settings"),"sr"));}
    const visiblePatchLabel=$("hubPatchLabel");
    if(visiblePatchLabel)visiblePatchLabel.textContent=tr("แพตช์ที่เล่น","Game patch");
    $("hubCampaignIntro")?.replaceChildren(tr("เลือกตัวละครและ Act ที่กำลังเล่น แล้วเริ่มจากเควสต์ด้านล่าง","Choose your character and Act, then follow the quest below."));
-   $("addChar").textContent=tr("+ เพิ่ม","+ Add");
+   $("addChar").textContent=$("addChar").closest(".vdMenuActions")?tr("เพิ่มตัวละคร","Add character"):"+";
    $("addChar").setAttribute("aria-label",tr("เพิ่มตัวละคร","Add character"));
    const generalReport=$("hubGeneralReport");
    if(generalReport){const replacement=reportLink("ui",null,null,null);replacement.id="hubGeneralReport";generalReport.replaceWith(replacement);}
@@ -1509,11 +1731,23 @@ tabs.forEach(([id,label])=>{const b=el("button",label);b.type="button";b.dataset
      statusNote.replaceChildren(overview,warning);
    }
    [["route","เควสต์","Quests"],["collection","เช็กลิสต์","Checklists"],["review","สำรองและตรวจยอด","Backup & verify"]].forEach(([id,th,en])=>{const btn=nav.querySelector('[data-tab="'+id+'"]');if(btn)btn.textContent=tr(th,en);});
+   for(const [id,th,en] of [["renameChar","แก้ชื่อ","Rename"],["deleteChar","ลบตัวละคร","Delete character"],["export","ส่งออก All Ears","Export All Ears"],["import","นำเข้า All Ears","Import All Ears"],["reset","ล้างเครื่องหมาย","Clear marks"]]){
+    const node=$(id);if(node)node.textContent=tr(th,en);
+   }
+   const profileNote=document.querySelector(".vdProfileNote");
+   if(profileNote)profileNote.textContent=tr(profileNote.dataset.th,"Progress is saved per character in this browser.");
+   const legacyFooter=footer.querySelectorAll(".headlinks a");
+   const linkLabels=[tr("คู่มือแบบเดิม","Legacy walkthrough"),"PoE Wiki",tr("ซอร์สโค้ด / แจ้งปัญหา","Source code / report")];
+   legacyFooter.forEach((a,i)=>{if(linkLabels[i])a.textContent=linkLabels[i];});
+   const sourceDisclosure=footer.querySelector(".vdFooterSource > summary");
+   if(sourceDisclosure)sourceDisclosure.textContent=tr("รายละเอียดแหล่งข้อมูล","Original source details (Thai)");
+   const storage=footer.querySelector(".vdFooterStorage");
+   if(storage)storage.textContent=tr(storage.dataset.th,"Progress lives in this browser. Export a backup before clearing site data or moving devices. Character names and checklist marks are not sent to a server.");
    const manageTitle=document.querySelector("#hubManage>summary");if(manageTitle)manageTitle.textContent=tr("จัดการตัวละครและสำรองข้อมูล All Ears แบบเดิม","Manage characters and legacy All Ears backup");
    const overviewTitle=document.querySelector("#hubOverview>h2");if(overviewTitle)overviewTitle.textContent=tr("เส้นทางสู่ 100%","Path to 100%");
    const overviewSub=document.querySelector("#hubOverview>p");if(overviewSub)overviewSub.textContent=tr("เป้าหมาย 4 Achievement · ความคืบหน้าเป็นบันทึกส่วนตัว ไม่ใช่การยืนยันจากเกม","Four tracked achievements · checklist records are manual, not game-provided proof");
    const advancedSummary=document.querySelector("#hubAdvancedDashboard>summary");if(advancedSummary)advancedSummary.textContent=tr("ข้อมูลเพิ่มเติม · ความคืบหน้าทั้งหมดและแหล่งอ้างอิง","More tools · complete progress and references");
- const notice=document.querySelector(".hubDataNotice");if(notice)notice.textContent=tr("อ้างอิง PoE Wiki 2025 / ฐานเดิม 3.9 · ยังไม่รับรองแพตช์ 3.30","Historical Wiki 2025 / legacy 3.9 · NOT certified for 3.30");
+   updatePatchStatus();
  };
  const changeLanguage=(key,value)=>{if(!LANG.set(key,value))return;updateLanguageLabels();renderToolbar();renderSummary();renderView();};
  guidance.select.onchange=()=>changeLanguage("description",guidance.select.value);
@@ -1523,10 +1757,30 @@ const patchPanel=wrap.querySelector('section[aria-label="เลือกแพ�
 if(patchPanel){
  patchPanel.classList.add("hubPatchInline");
  patchPanel.querySelector(".panel-title")?.classList.add("sr");
+ const patchSelect=$("patch"),patchField=el("span",undefined,"vdPatchSelect"),compact=el("span",undefined,"vdPatchCompact");
+ compact.setAttribute("aria-hidden","true");patchSelect.before(patchField);patchField.append(patchSelect,compact);
+ const paintPatch=()=>{const option=patchSelect.selectedOptions[0];if(!option)return;const short=option.value==="legacy-3.9"?"3.9":option.value;
+  const full=option.value==="legacy-3.9"?tr("อ้างอิง 3.9","Legacy 3.9"):short;
+  compact.replaceChildren(el("span",full,"vdPatchVerbose"),el("span",short,"vdPatchVersion"));
+  patchSelect.title=option.textContent;};
+ patchSelect.addEventListener("change",paintPatch);document.addEventListener("poe-guide-language-changed",paintPatch);
  const patchLabel=patchPanel.querySelector('label[for="patch"]');
  if(patchLabel){patchLabel.classList.remove("sr");patchLabel.id="hubPatchLabel";}
 }
 const profileRows=profile.querySelectorAll(".ctrls");
+const preferences=el("div",undefined,"vdPreferences");
+const settings=el("details");settings.id="hubSettings";
+document.addEventListener("keydown",event=>{
+ if(event.key!=="Escape"||!settings.open||document.querySelector("dialog[open]"))return;
+ event.preventDefault();
+ settings.open=false;settings.querySelector(":scope > summary")?.focus({preventScroll:true});
+});
+document.addEventListener("pointerdown",event=>{
+ if(settings.open&&!settings.contains(event.target))settings.open=false;
+});
+const mobileActions=el("div",undefined,"vdMenuActions");
+const selectedCharacter=el("span",undefined,"vdCharacterCompact");
+selectedCharacter.setAttribute("aria-hidden","true");
 if(profileRows.length>=2){
   const manage=el("details",undefined,"hubManage");manage.id="hubManage";
   manage.append(el("summary",tr("จัดการตัวละครและสำรองข้อมูล All Ears แบบเดิม","Manage characters and legacy All Ears backup")));
@@ -1538,12 +1792,17 @@ if(profileRows.length>=2){
   const profileNote=profile.querySelector(".minor");
   profile.querySelector(".panel-title").remove();
   profile.className="hubProfile";
-  profileRows[0].before(label);
+  const emblem=el("img",undefined,"vdCharacterAnchor");emblem.alt="";emblem.width=144;emblem.height=144;emblem.src="./assets/vd001-supplemental/character-anchor.webp";
+  const characterField=el("span",undefined,"vdCharacterSelect");
+  $("character").before(characterField);characterField.append($("character"),selectedCharacter);
+  profileRows[0].prepend(emblem);profileRows[0].before(label);
   profileNote?.remove();
-  const settings=el("details");settings.id="hubSettings";
+  const patchSource=el("div");patchSource.id="vdPatchSource";
+  const patchDetails=el("div",undefined,"vdMenuPatch");
+  patchDetails.append($("patchStatus"),$("patchNotice"),patchSource);
   settings.append(el("summary"),languagePanel,manage);
-  if(profileNote)settings.append(profileNote);
-  header.append(settings);
+  languagePanel.before(mobileActions,patchDetails);
+  if(profileNote){profileNote.classList.add("vdProfileNote");profileNote.dataset.th=profileNote.textContent;settings.append(profileNote);}
 }
 const advanced=el("details",undefined,"hubAdvancedDashboard");advanced.id="hubAdvancedDashboard";
 try{advanced.open=localStorage.getItem("poe-guide-dashboard-details-v1")==="open";}catch(_){}
@@ -1558,20 +1817,81 @@ const status=el("p",undefined,"hubDataNotice");
 context.append(intro);
 if(patchPanel)context.append(patchPanel);
 context.append(status);
+function updatePatchStatus(){
+ const notice=document.querySelector(".hubDataNotice");
+ const patch29=$("patch").value==="3.29";
+ const versions=patch29?"3.29 / 3.30":"3.30";
+ notice.textContent=tr("อ้างอิง PoE Wiki 2025 / ฐานเดิม 3.9 · ยังไม่รับรองแพตช์ ","Historical Wiki 2025 / legacy 3.9 · NOT certified for ")+versions;
+}
 const controls=el("div");controls.id="hubToolbar";
 const view=el("section");view.id="hubView";view.tabIndex=-1;
-header.after(context,bar,view);
-bar.append(profile,controls);
+const actRail=el("nav",undefined,"vdActRail");actRail.id="vdActRail";actRail.hidden=true;
+const routeControls=el("div",undefined,"vdRouteControls");routeControls.id="vdRouteControls";
+preferences.append(quickLanguage,context,settings);
+header.append(bar,preferences,actRail,routeControls);
+header.after(view);
+bar.append(profile);routeControls.append(controls,nav);
+const compactHeader=matchMedia("(max-width: 700px)");
+const railHeader=matchMedia("(min-width: 1000px)");
+function placeHeaderActions(){
+  const add=$("addChar"), focused=document.activeElement;
+  const menuNavigation=compactHeader.matches||railHeader.matches;
+  (compactHeader.matches?mobileActions:profileRows[0]).append(add);
+  (menuNavigation?mobileActions:routeControls).append(nav);
+  (railHeader.matches?mobileActions:header).append(routeControls);
+  mobileActions.hidden=!menuNavigation;
+  add.textContent=compactHeader.matches?tr("เพิ่มตัวละคร","Add character"):"+";
+  if(add===focused||nav.contains(focused)||routeControls.contains(focused)){
+    const visible=focused.getClientRects().length;
+    (visible?focused:settings.querySelector("summary")).focus({preventScroll:true});
+  }
+}
+compactHeader.addEventListener("change",placeHeaderActions);
+railHeader.addEventListener("change",placeHeaderActions);
+placeHeaderActions();
+const characterPicker=$("character");
+let menuCharacter;
+$("addChar").addEventListener("click",()=>{menuCharacter=characterPicker.value;},true);
+$("addChar").addEventListener("click",()=>{
+  if(!compactHeader.matches||menuCharacter===characterPicker.value)return;
+  settings.open=false;
+  characterPicker.focus();
+});
+document.addEventListener("pointerdown",event=>{
+  if(settings.open&&!settings.contains(event.target))settings.open=false;
+});
+settings.addEventListener("keydown",event=>{
+  if(event.key!=="Escape"||!settings.open)return;
+  event.preventDefault();
+  settings.open=false;
+  settings.querySelector("summary").focus();
+});
+nav.addEventListener("click",event=>{
+  if(!settings.contains(nav)||!event.target.closest("button"))return;
+  settings.open=false;
+  if(view.hidden){
+    const results=$("results");results.tabIndex=-1;results.focus();
+  }else view.focus();
+});
 footer.before(advanced);
-const statusNote=wrap.querySelector(".tips");
-if(statusNote)footer.prepend(statusNote);
-const legacyLinks=header.querySelector(".headlinks");footer.append(legacyLinks);
-const feedback=reportLink("ui",null,null,null);feedback.id="hubGeneralReport";footer.append(feedback);
+const [sourceText,storageText]=footer.querySelectorAll(":scope > p");
+const sourceDetails=el("details",undefined,"vdFooterSource");sourceText.lang="th";sourceText.before(sourceDetails);
+sourceDetails.append(el("summary"),sourceText);
+storageText.classList.add("vdFooterStorage");storageText.dataset.th=storageText.textContent;
+const statusNote=wrap.querySelector(".tips");if(statusNote)footer.prepend(statusNote);
+const legacyLinks=header.querySelector(".headlinks");footer.prepend(legacyLinks);
+const feedback=reportLink("ui",null,null,null);feedback.id="hubGeneralReport";legacyLinks.append(feedback);
 updateLanguageLabels();
-$("patch").addEventListener("change",()=>{if(state.tab==="ears")$("hubView").hidden=$("patch").value==="legacy-3.9";renderView();});
-function refreshCharacter(){restoreRoutePosition();renderToolbar();refresh();}
-$("character").addEventListener("change",refreshCharacter);
-const obs=new MutationObserver(()=>{if(active()?.id!==positionCharacter)refreshCharacter();});obs.observe($("character"),{childList:true});
+$("patch").addEventListener("change",()=>{updatePatchStatus();if(state.tab==="ears")$("hubView").hidden=$("patch").value==="legacy-3.9";renderView();});
+function refreshCharacterName(){const name=characterPicker.selectedOptions[0]?.textContent||"";selectedCharacter.textContent=name;characterPicker.title=name;}
+function refreshCharacter(){refreshCharacterName();restoreRoutePosition();renderToolbar();refresh();}
+characterPicker.addEventListener("change",refreshCharacter);
+const obs=new MutationObserver(()=>{
+ if(active()?.id!==positionCharacter)refreshCharacter();
+ else refreshCharacterName();
+});
+obs.observe(characterPicker,{childList:true});
+refreshCharacterName();
 window.addEventListener("storage",e=>{if([MAIN,LORE,EXTRA,HUB].includes(e.key))refresh();});
 restoreRoutePosition();
 const initial=["route","ears","lore","waypoints","sidequests","review","collection"].includes(location.hash.slice(1))?location.hash.slice(1):"route";openTab(initial);

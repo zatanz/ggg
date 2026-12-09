@@ -1,0 +1,2153 @@
+/* POE-VD-001. Sculpted decorative artwork, with live text and controls. */
+:where(.companionApp,.hubStopDialog) {
+  --vd-stone:url('./assets/vd001-r2/stone-texture.webp');
+  --vd-parchment:url('./assets/vd001-r2/parchment-texture.webp');
+  --vd-frame-corner:image-set(
+    url('./assets/vd001-r3/corner-64.webp') 1x,
+    url('./assets/vd001-r3/corner-128.webp') 2x,
+    url('./assets/vd001-r3/corner-192.webp') 3x
+  );
+  --vd-frame-rail:url('./assets/vd001-r2/rail-horizontal.webp');
+  --vd-button-dark:url('./assets/vd001-r2/button-dark.webp');
+  --vd-button-active:url('./assets/vd001-r2/button-active.webp');
+  --vd-stop-banner:url('./assets/vd001-r2/banner-stop.webp');
+  --vd-ink:#302012;
+  --vd-muted-ink:#5b3b22;
+}
+.companionApp {
+  --vd-gold: #efce8f;
+  --vd-edge: #976435;
+  --vd-slate: #16191c;
+  --vd-cream: #f7e3b5;
+  background:
+    linear-gradient(180deg,#100f0e90, #0d0d0ef2 560px,#0d0d0e 900px),
+    var(--vd-stone) center top / max(690px,100vw) auto no-repeat,#0d0d0e;
+  color: #f5e6c9;
+}
+.companionApp .wrap {
+  max-width: 1432px;
+  padding: 14px 18px 36px;
+}
+.companionApp .wrap > header {
+  isolation: isolate;
+  position: relative;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  grid-template-rows:auto auto auto;
+  gap: 4px 16px;
+  border: 1px solid var(--vd-edge);
+  padding: 8px 18px 12px;
+  background:#171413;
+  box-shadow: inset 0 0 0 3px #151312,inset 0 0 0 5px #8e673d,inset 0 10px 28px #030405a8,0 10px 20px #0007;
+}
+.companionApp .wrap > header::after {
+  content:"";
+  position:absolute;
+  z-index:-2;
+  inset:4px max(4px,calc((100% - 740px) / 2)) 5px;
+  background:var(--vd-stone) center 53% / 100% auto no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000a 24%,#000d 42% 58%,#000a 76%,transparent);
+  pointer-events:none;
+}
+.vdBrand {
+  grid-area:1 / 2;
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  justify-items:center;
+  align-content:end;
+  min-width:0;
+  min-height:116px;
+  padding:47px 18px 0;
+  text-align:center;
+}
+.vdBrand::before,.vdBrand::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  left:50%;
+  translate:-50% 0;
+}
+.vdBrand::before {
+  z-index:-1;
+  top:calc(100% - 145px);
+  width:clamp(310px,32vw,440px);
+  aspect-ratio:352/184;
+  background:url('./assets/vd001-r3/title-plaque-clean.webp') center/contain no-repeat;
+}
+.vdBrand::after {
+  z-index:-1;
+  top:-6px;
+  width:110px;
+  aspect-ratio:344/286;
+  background:url('./assets/vd001-r2/crest-winged.webp') center/contain no-repeat;
+}
+.companionApp .wrap > header .vdBrand h1 {
+  margin:0;
+  line-height:1.05;
+  font-size:clamp(38px,4vw,57px);
+  color:#fcdf9d;
+  text-shadow:0 1px #fff0bc,0 3px 2px #2b1309,0 0 18px #bc7c3f54,2px 5px 5px #000;
+  white-space:nowrap;
+}
+.companionApp header .vdBrand .kicker {
+  margin:0;
+  padding:1px 9px;
+  color:#f1d8a8;
+  background:#141416e6;
+  border-block:1px solid #9b7448;
+  font:700 .68rem/1.5 JournalThai,Tahoma,sans-serif;
+  letter-spacing:.035em;
+}
+.companionApp #hubSettings {grid-area:1 / 3;justify-self:end;align-self:center;}
+.companionApp #hubSettings[open] {grid-area:4 / 1 / auto / -1;justify-self:stretch;}
+.vdQuickLanguage {
+  grid-area: 1 / 1;
+  display: flex;
+  gap: 4px;
+  align-self:center;
+  justify-self:start;
+}
+.vdLedger {
+  position:relative;
+  z-index:1;
+  grid-area: 2 / 1 / auto / -1;
+  justify-self: center;
+  margin: 4px 0;
+  padding: 3px 25px;
+  color: #f6dfae;
+  background: linear-gradient(#222120,#111315);
+  border: 1px solid #866238;
+  box-shadow: inset 0 0 0 2px #2c2018,0 2px 6px #080707;
+  text-align: center;
+  font-weight:700;
+  font-size:.83rem;
+}
+.companionApp #hubNav {
+  grid-area:3 / 1 / auto / -1;
+  justify-self:center;
+  width:min(100%,480px);
+  margin:2px 0 0;
+}
+.companionApp :is(#hubNav button,#hubSettings > summary,.vdQuickLanguage button,
+  .vdActRail button,.hubStageLinks button,.vdRouteJournal button[aria-current],
+  .vdRouteJournal h3,.vdActSeal),
+.hubStopDialogActions button {
+  color:#fff0d3;
+  background-color:#241c17;
+  border:1px solid #9d743f;
+  border-image:var(--vd-button-dark) 39 57 fill / 10px 14px / 0 stretch;
+  font-weight:700;
+  text-shadow:0 1px 2px #090704;
+}
+.companionApp :is(#hubNav button[aria-pressed="true"],.vdQuickLanguage button[aria-pressed="true"],
+  .vdActRail button[aria-current],
+  .vdRouteJournal button[aria-current],.vdRouteJournal h3,.vdActSeal),
+.hubStopDialogActions .hubStopDialogConfirm {
+  color:#fff3c5;
+  background-color:#4d250f;
+  border-color:#d0a05f;
+  border-image:var(--vd-button-active) 42 53 fill / 10px 14px / 0 stretch;
+}
+.companionApp :is(#hubNav button,#hubSettings > summary,.vdQuickLanguage button,.vdActRail button,
+  .hubStageLinks button,.vdRouteJournal button):focus-visible,
+.hubStopDialogActions button:focus-visible {
+  outline:3px solid #ffe6a2;
+  outline-offset:2px;
+  box-shadow:0 0 0 5px #36200f;
+}
+.companionApp :is(#hubNav button,.vdQuickLanguage button,.vdActRail button,.hubStageLinks button,.hubStopDialogActions button):hover {
+  filter: brightness(1.18);
+}
+.vdQuickLanguage button {min-width:44px;min-height:44px;padding:6px 8px;font-family:JournalCinzel,Georgia,serif;}
+.companionApp .hubCampaignContext {
+  margin: 0;
+  min-width:0;
+}
+.companionApp .hubCampaignContext #hubCampaignIntro {display:none;}
+.companionApp .hubCampaignContext .hubDataNotice {margin:5px 7px;color:#dfcfad;font-size:.73rem;}
+.companionApp .hubCampaignContext .hubPatchInline,
+.companionApp #hubCampaignBar {
+  margin: 0;
+  padding: 7px 9px;
+  background: linear-gradient(137deg,#262320,#151718);
+  border: 1px solid #765734;
+  border-radius:3px;
+  box-shadow:inset 0 0 0 2px #171615,inset 0 0 0 3px #3e3327;
+}
+.companionApp .hubPatchInline :is(#patch,#patchStatus),
+.companionApp .hubProfile .ctrls select,
+.companionApp #hubCampaignAct {
+  background:#101416;
+  border-color:#926c43;
+  color:#fff0cc;
+}
+.companionApp .hubProfile .ctrls select,
+.companionApp #hubCampaignAct,
+.companionApp .hubPatchInline #patch {min-height:44px;}
+.companionApp .hubProfile #addChar {min-width:44px;}
+.vdActRail {
+  display:grid;
+  grid-template-columns:repeat(10,minmax(0,1fr));
+  gap:5px;
+  padding:7px;
+  border:1px solid #936a3f;
+  background: linear-gradient(#35302a,#131416);
+  box-shadow: inset 0 0 0 3px #160f0d,0 4px 8px #0008;
+}
+.vdActRail button {
+  min-height:44px;
+  padding:5px;
+  min-width:0;
+  font:700 .9rem/1.1 JournalCinzel,Georgia,serif;
+}
+.vdRouteJournal {
+  position:relative;
+  align-self: start;
+  isolation:isolate;
+  min-width:0;
+  padding: 12px 15px clamp(185px,21vw,303px);
+  border:1px solid #986b40;
+  border-radius: 3px;
+  box-shadow:inset 0 0 0 3px #1a110e,inset 0 0 0 5px #6f5439,0 7px 15px #000b;
+  background: linear-gradient(#1a1818 0%,#1a1818b5 20%,transparent 54%) center bottom / 100% 58% no-repeat,
+    url('./assets/vd001-r2/fortress-scene.webp') center bottom / 100% auto no-repeat,
+    linear-gradient(#1a1818b0,#1a1818a0),var(--vd-stone) center top / 100% auto no-repeat,#18191b;
+}
+.vdRouteJournal h3 {
+  margin:0 0 9px;
+  padding:7px 11px;
+  color:#ffe3a1;
+  border:1px solid #b17649;
+
+  font:700 1.15rem/1.45 JournalCinzel,JournalThai,serif;
+}
+.vdRouteJournal ol {
+  max-height: 365px;
+  overflow:auto;
+  overscroll-behavior:contain;
+  scrollbar-color:#94744d #171614;
+  list-style:none;
+  margin:0;
+  padding:3px 5px 5px 17px;
+}
+.vdRouteJournal li { position:relative; padding:2px 0 2px 12px; border-left:2px solid #7c5735; }
+.vdRouteJournal li::before {
+  content:"";
+  position:absolute;
+  inset:calc(50% - 9px) auto auto -10px;
+  width:18px;height:18px;
+  background:url('./assets/vd001-r2/node-gold.webp') center/contain no-repeat;
+  pointer-events:none;
+}
+.vdRouteJournal button {
+  width:100%;
+  min-width:0;
+  padding:5px 10px;
+  min-height:44px;
+  border:1px solid transparent;
+  border-bottom-color:#5f4b355e;
+  color:#efdfc6;
+  background:#151517aa;
+  text-align:start;
+  line-height:1.38;
+  overflow-wrap:anywhere;
+}
+
+.vdRouteJournal button[data-risk]::after {content:" ♦";color:#f7a783;}
+.vdRouteJournal button[data-checked]::after {content:" ✓";color:#c8d89e;}
+.vdRouteJournal button:hover {border-color:#ab8152;}
+.companionApp .hubCampaignRoute .hubWalkthrough,
+.hubStopDialog {
+  isolation:isolate;
+  position:relative;
+  --rule:#896139;
+  --paper:var(--vd-ink);
+  --secondary:var(--vd-muted-ink);
+  --brass:#653619;
+  color:var(--vd-ink);
+  border:4px double #814f28;
+  border-radius:4px;
+  box-shadow:inset 0 0 0 3px #25170e,inset 0 0 0 5px #a0703c,
+    inset 0 0 0 7px #5d381e,inset 0 0 30px 9px #6439127a,0 6px 16px #0009;
+  background:radial-gradient(ellipse at 44% 42%,#ffeac4b0,#f2d3a49c 70%,#b7794d70),
+    var(--vd-parchment) center top / cover no-repeat,#e5c493;
+}
+.vdFrame {
+  --vd-edge-band:linear-gradient(90deg,#281911 3%,#543924 25%,#b08a56 43%,#442f1d 68%,#20150f 92%);
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  pointer-events:none;
+  background:var(--vd-edge-band) left / 6px calc(100% - 12px) no-repeat,
+    var(--vd-edge-band) right / 6px calc(100% - 12px) no-repeat;
+}
+.vdFrame::before,.vdFrame::after {
+  content:"";
+  position:absolute;
+  inset-inline:9px;
+  height:11px;
+  background:var(--vd-frame-rail) center/auto 11px no-repeat,
+    linear-gradient(#2b1c10 0 20%,#896039 26% 37%,#39291a 45% 63%,#a57949 72% 81%,#261911 90%);
+}
+.vdFrame::before {top:0;}
+.vdFrame::after {bottom:0;transform:scaleY(-1);}
+.vdCorner {
+  position:absolute;
+  width:clamp(28px,4vw,60px);
+  aspect-ratio:330/281;
+  background:url('./assets/vd001-r3/corner-64.webp') center/contain no-repeat;
+  background-image:var(--vd-frame-corner);
+}
+.vdCorner-tl {top:0;left:0;}
+.vdCorner-tr {top:0;right:0;transform:scaleX(-1);}
+.vdCorner-bl {bottom:0;left:0;transform:scaleY(-1);}
+.vdCorner-br {bottom:0;right:0;transform:scale(-1);}
+.hubStopDialog {isolation:isolate;}
+.hubStopDialog h2 {color:#5e1a12;}
+.hubStopDialogActions button:focus-visible {outline-color:#562713;}
+.companionApp .hubWalkthrough :is(.hubWalkNavigator,.hubWalkStageProgress,.hubStepPosition,.hubWalkStageProgress small) {color:#532c17;}
+.companionApp .hubWalkthrough .hubWalkNavigator select,
+.companionApp .hubWalkthrough .hubWalkNavigator select option {background:#201a17;color:#fff0cb;}
+.hubCampaignRoute .hubWalkthrough > .hubWalkFocus {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:8px 14px;
+  padding:14px 0 7px;
+  border-bottom:1px solid #a57647;
+}
+.vdActSeal {
+  flex:none;
+  display:inline-block;
+  min-width:70px;
+  min-height:0;
+  padding:7px 10px;
+  color:#ffe6a8;
+  border:1px solid #91623a;
+  font:700 .84rem/1.38 JournalCinzel,Georgia,serif;
+  text-align:center;
+}
+.companionApp .hubWalkFocus h2 {
+  flex:1 1 170px;
+  margin:0;
+  color:#28160d;
+  text-wrap:wrap;
+  font-size:clamp(24px,2.65vw,39px);
+  line-height:1.19;
+}
+.companionApp .hubWalkthrough .hubNextAction {color:var(--vd-ink);padding-top:10px;gap:9px;}
+.vdObjective {
+  display:grid;
+  grid-template-columns:max-content minmax(0,1fr);
+  gap:10px;
+  align-items:baseline;
+}
+.vdObjective strong {color:#ffe5a5;background:#4c2e1d;padding:3px 8px;border-radius:2px;}
+.vdObjective p {margin:0;line-height:1.5;}
+.companionApp .hubWalkthrough :is(.hubWalkInstructions,.hubQuestLocation) {
+  margin:0;
+  background:#c59c6340;
+  color:var(--vd-ink);
+  border-color:#926947;
+  border-radius:3px;
+}
+.companionApp .hubWalkthrough .hubWalkInstructions > summary {color:#55321c;min-height:44px;padding-block:9px;}
+.companionApp .hubWalkActions li {color:var(--vd-ink);}
+.companionApp .hubWalkthrough :is(.hubTaskHeading .hubNextActionItem,.hubTaskHeading>span,.hubCurrentTaskFact dt,.hubCurrentTaskFact dd) {color:var(--vd-ink);}
+.companionApp .hubWalkthrough .hubTaskHeading {padding-top:6px;border-color:#b58a5c;}
+.companionApp .hubWalkthrough .hubCurrentTaskFact {padding:5px 0;border-color:#b58a5c;}
+.companionApp .hubWalkthrough :is(.hubStopGate,.hubInlineWarning) {
+  position:relative;
+  isolation:isolate;
+  color:#fff5e5;
+  border:1px solid #a75a42;
+  border-radius:4px;
+  padding:16px 18px;
+  background:linear-gradient(120deg,#501310e8,#310709ed),var(--vd-stone) center/cover no-repeat,#45110d;
+  text-shadow:0 1px 2px #230901;
+}
+.companionApp .hubWalkthrough :is(.hubStopGate,.hubInlineWarning)::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-1px;
+  border-image:var(--vd-stop-banner) 42 54 / 14px 18px / 0 stretch;
+  filter:brightness(.74);
+  pointer-events:none;
+}
+.companionApp .hubWalkthrough .hubStopGate.reviewed {background:#2c4133;}
+.companionApp .hubWalkthrough .hubStopGate.reviewed::before {content:none;}
+.companionApp .hubWalkthrough :is(.hubStopGate,.hubInlineWarning) strong {color:#ffe0a5;}
+.companionApp .hubWalkthrough .hubStopGate .hubStopPending {color:#ffe3bf;}
+.companionApp .hubWalkthrough .hubNextAction a {color:#542a13;}
+.companionApp .hubWalkthrough .hubNextAction :is(.hubStopGate,.hubInlineWarning,.hubResearchConflict,.hubBranchChoice,.hubBranchWarning) a {color:#ffe4b4;}
+.companionApp .hubWalkthrough .hubInlineMark {
+  color:#291b10;
+  background:linear-gradient(#ffe7b4b5,#e4c18fb0),
+    var(--vd-parchment) center / cover no-repeat,#e5bc83;
+  border:3px double #8b5b32;
+  box-shadow:inset 0 0 0 2px #f2d4a2,0 2px 5px #5c3b2877;
+}
+.companionApp .hubWalkthrough .hubQuestConfirmation {color:#362315;background:#c28d4f44;border-color:#9c7046;}
+.companionApp .hubWalkthrough .hubWalkFooter {background-color:#ebc996a6;}
+.companionApp .hubWalkthrough :is(.hubWalkFooter,.hubWalkFooter a) {color:#382111;}
+.companionApp .hubWalkthrough .hubWalkFooter a {font-weight:700;}
+.companionApp .hubWalkthrough .hubQuestConfirmation:has(input:focus-visible),
+.companionApp .hubWalkthrough .hubInlineMark:has(input:focus-visible),
+.companionApp .hubWalkthrough :is(a,summary,button,select):focus-visible {outline-color:#663215;}
+.companionApp .hubWalkthrough :is(.hubWalkCategory,.hubWalkLore,.hubWalkArchive,.hubOriginalThai,.hubQuestVisual) {color:#f5e5c8;--paper:#f5e5c8;--brass:#efcf96;--secondary:#dfc9a3;}
+.companionApp .hubWalkthrough .hubWalkCategory {background:#24201e;}
+.companionApp .hubWalkthrough .hubWalkArchive > :is(summary,.hubSubtle) {color:#35200f;}
+.companionApp .hubWalkthrough .hubWalkArchive > summary:hover {color:#241409;}
+@media(min-width:1000px) {
+  body[data-hub-tab="route"].companionApp .wrap {
+    grid-template-columns:minmax(270px,1fr) minmax(410px,1.23fr);
+    gap:6px 12px;
+  }
+  body[data-hub-tab="route"] .wrap > header {grid-area:1 / 1 / auto / -1;}
+  body[data-hub-tab="route"] #hubCampaignBar {
+    position:static;
+    grid-area:2 / 1;
+    display:grid;
+    grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr);
+    gap:8px;
+    align-self:start;
+  }
+  body[data-hub-tab="route"] .hubCampaignContext {grid-area:2 / 2;}
+  body[data-hub-tab="route"] .vdActRail {grid-area:3 / 1 / auto / -1;}
+  body[data-hub-tab="route"] #hubView {grid-area:4 / 1 / auto / -1;}
+  .hubCampaignRoute:has(.vdRouteJournal) {
+    display:grid;
+    align-items:start;
+    grid-template-columns:minmax(248px,28%) minmax(0,1fr);
+    gap:9px 12px;
+  }
+  .hubCampaignRoute:has(.vdRouteJournal) > * {grid-column:2;}
+  .hubCampaignRoute .vdRouteJournal {grid-column:1;grid-row:1 / span 8;}
+}
+@media(max-width:999px) {
+  .vdRouteJournal {display:none;}
+  .companionApp #hubCampaignBar {margin-top:7px;}
+  .companionApp .hubCampaignContext {margin-bottom:7px;}
+}
+@media(max-width:700px) {
+  .companionApp .wrap {padding:6px 7px 35px;}
+  .companionApp .wrap > header {
+    grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-rows:auto auto;
+    gap:4px 5px;
+    padding:5px 6px 6px;
+  }
+  .companionApp .wrap > header::after {mask-image:none;opacity:.58;}
+  .vdBrand {
+    grid-area:1 / 1 / auto / 3;
+    justify-items:start;
+    align-content:center;
+    min-height:53px;
+    padding:0 0 0 38px;
+    text-align:start;
+  }
+  .vdBrand::after {top:2px;left:-2px;width:49px;translate:none;}
+  .vdBrand::before {top:50%;left:30px;width:193px;translate:0 -50%;}
+  .companionApp .wrap > header .vdBrand h1 {font-size:clamp(20px,6.5vw,26px);}
+  .companionApp header .vdBrand .kicker {
+    padding:1px 2px 0;
+    font-size:.58rem;
+    line-height:1.3;
+    text-wrap:balance;
+    border:0;
+    background:#141416e6;
+  }
+  .companionApp #hubSettings {grid-area:1 / 3;align-self:center;min-width:0;}
+  .companionApp #hubSettings > summary {min-height:44px;padding:8px 6px;}
+  .companionApp #hubSettings[open] {grid-area:3 / 1 / auto / -1;}
+  .vdQuickLanguage {grid-area:2 / 1;}
+  .vdQuickLanguage button {padding:2px;}
+  .companionApp #hubNav {
+    grid-area:2 / 2 / auto / -1;
+    align-self:stretch;
+    grid-template-columns:minmax(44px,.72fr) minmax(44px,1.12fr) minmax(44px,1fr);
+    width:100%;
+    margin:0;
+    gap:3px;
+  }
+  .companionApp #hubNav button {
+    min-width:44px;
+    min-height:44px;
+    padding:4px 5px;
+    font-size:.72rem;
+    line-height:1.25;
+    overflow-wrap:normal;
+  }
+  .vdLedger,.vdActRail {display:none;}
+  .companionApp .hubCampaignContext .hubPatchInline {padding:3px 5px;}
+  .companionApp .hubCampaignContext .hubDataNotice {font-size:.68rem;margin:2px 3px;}
+  body[data-hub-tab="route"] #hubCampaignBar {padding:4px 6px;gap:6px;margin-top:4px;}
+  .companionApp .hubCampaignContext {margin-bottom:4px;}
+  .companionApp .hubWalkthrough {--journal-gutter:10px;}
+  .hubCampaignRoute .hubWalkthrough > .hubWalkFocus {padding-top:6px;gap:6px 8px;}
+  .hubCampaignRoute .hubWalkNavigator {padding-block:7px 5px;row-gap:4px;}
+  .companionApp .hubWalkFocus h2 {font-size:clamp(22px,5.8vw,27px);}
+  .companionApp .hubWalkthrough .hubNextAction {padding-top:7px;}
+  .vdObjective {gap:7px;font-size:.91rem;}
+  .companionApp .hubWalkthrough .hubQuestLocation {font-size:.88rem;}
+}
+@media(max-width:360px) {
+  .companionApp #hubSettings > summary {font-size:.68rem;}
+  .companionApp #hubNav button {font-size:.68rem;}
+  .vdBrand::before {width:166px;}
+}
+.companionApp .hubWalkthrough .hubWalkStageProgress :is(strong,span,small) {color:#532c17;}
+.companionApp .hubWalkthrough .hubWalkStageProgress progress {accent-color:#864725;}
+
+.companionApp .hubWalkthrough .hubFeedbackDraft > :is(summary,p),
+.companionApp .hubWalkthrough .hubFeedbackDraft [role="status"],
+.companionApp .hubWalkthrough .hubNextAction > a.hubReport {color:#35200f;}
+.companionApp .hubWalkthrough .hubNextAction .hubStageLinks {gap:7px;padding:4px 0;}
+.companionApp .hubWalkthrough .hubStageLinks button {width:auto;}
+.companionApp .hubWalkthrough .hubQuestItems {flex-basis:100%;margin:1px 0 3px;}
+@media(min-width:1280px) {
+  body[data-hub-tab="route"].companionApp .wrap {grid-template-columns:1fr 1fr;}
+  body[data-hub-tab="route"] #hubCampaignBar {
+    grid-area:1 / 1;
+    align-self:start;
+    justify-self:start;
+    width:min(330px,100%);
+    margin:60px 0 0 15px;
+    z-index:1;
+  }
+  body[data-hub-tab="route"] .hubCampaignContext {
+    grid-area:1 / 2;
+    align-self:start;
+    justify-self:end;
+    width:min(340px,100%);
+    margin:60px 15px 0 0;
+    z-index:1;
+  }
+  body[data-hub-tab="route"] .hubCampaignContext .hubPatchInline .ctrls {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:4px 6px;
+  }
+  body[data-hub-tab="route"] #patch {grid-column:1 / -1;grid-row:2;width:100%;}
+  body[data-hub-tab="route"] #patchStatus {grid-area:1 / 2;padding-block:2px;}
+  body[data-hub-tab="route"] .vdActRail {grid-row:2;}
+  body[data-hub-tab="route"] #hubView {grid-row:3;}
+}
+@media(max-width:700px) {
+  .companionApp .hubWalkthrough .hubStageLinks button[data-step-nav] {flex:1 0 calc(50% - 7px);}
+}
+
+@media(min-width:1280px) {
+  .companionApp .wrap > header #hubSettings,
+  .companionApp .wrap > header .vdQuickLanguage {align-self:start;}
+}
+
+.companionApp .hubWalkthrough :is(.hubQuestLocation,.hubWalkInstructions > summary) {
+  position:relative;
+  padding-inline-start:35px;
+}
+.companionApp .hubWalkthrough :is(.hubQuestLocation,.hubWalkInstructions > summary)::after {
+  content:"";
+  position:absolute;
+  inset:7px auto auto 8px;
+  width:20px;
+  height:22px;
+  background:url('./assets/vd001-r2/icon-location.webp') center/contain no-repeat;
+  pointer-events:none;
+}
+.companionApp .hubWalkthrough .hubWalkInstructions > summary::after {
+  background-image:url('./assets/vd001-r2/icon-book.webp');
+}
+@media(max-width:700px) {
+  .companionApp .hubCampaignContext .hubPatchInline .ctrls {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);
+    align-items:center;
+    gap:0 6px;
+  }
+  .companionApp .hubPatchInline #patch {grid-area:1 / 2 / span 2;width:100%;}
+  .companionApp .hubPatchInline #patchStatus {grid-area:2 / 1;margin:0;padding:0;background:none;border:0;}
+  .companionApp .hubCampaignContext .hubDataNotice {padding-inline:2px;margin:3px 2px 0;}
+  .companionApp .hubWalkthrough :is(.hubStopGate,.hubInlineWarning) {padding:12px 14px;}
+  .vdFrame::before,.vdFrame::after {height:7px;background-size:auto 7px,auto;}
+  .vdActSeal {min-width:58px;padding-inline:6px;}
+}
+
+/* The masthead, route rail and references share the outer enclosure. */ 
+body.companionApp {display:flow-root;}
+.companionApp .wrap {
+  position:relative;
+  isolation:isolate;
+  width:calc(100% - 20px);
+  max-width:1410px;
+  margin:8px auto 18px;
+  padding:9px;
+  border:1px solid #aa8352;
+  background:linear-gradient(#171411,#100e11 68%);
+  box-shadow:inset 0 0 0 3px #21170f,inset 0 0 0 6px #6e502f,0 8px 25px #000a;
+}
+body[data-hub-tab="route"].companionApp .wrap {display:block;}
+.companionApp .wrap > .vdFrame {inset:1px;}
+.companionApp .wrap > header {
+  display:grid;
+  grid-template-columns:minmax(0,1.06fr) minmax(0,.82fr) minmax(0,.55fr) minmax(0,1.05fr) 46px;
+  grid-template-areas:
+    "character brand brand language settings"
+    "character brand brand patch patch"
+    "ledger ledger ledger ledger ledger"
+    "rail rail rail rail rail"
+    "tools tools tools tools tools";
+  align-items:center;
+  gap:4px 9px;
+  padding:12px 12px 7px;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+.companionApp .wrap > header::after {inset:0;opacity:.75;}
+.vdBrand {
+  grid-area:brand;
+  justify-self:center;
+  width:100%;
+  min-height:106px;
+  padding:30px 0 4px;
+  align-content:center;
+}
+.vdBrand::before {
+  top:0;
+  left:50%;
+  width:clamp(280px,104%,485px);
+  aspect-ratio:auto;
+  height:100%;
+  background-size:100% auto;
+}
+.vdBrand::after {top:-13px;left:50%;width:94px;translate:-50% 0;}
+.companionApp .wrap > header .vdBrand h1 {
+  font-size:clamp(30px,3.85vw,55px);
+  white-space:normal;
+  text-wrap:balance;
+}
+.companionApp header .vdBrand .kicker {font-size:clamp(.55rem,.86vw,.7rem);margin-top:3px;padding-inline:5px;}
+.companionApp .wrap > header #hubCampaignBar {
+  grid-area:character;
+  align-self:center;
+  display:block;
+  width:auto;
+  margin:0;
+  padding:0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+  position:static;
+}
+.companionApp .hubProfileLabel {margin:0 0 3px;}
+.companionApp .hubProfile .ctrls {margin:0;align-items:stretch;gap:4px;}
+.companionApp .hubProfile .ctrls select {flex:1 1 0;}
+.companionApp .hubProfile #addChar {width:44px;padding:0;font-size:1.16rem;}
+.companionApp .wrap > header .vdQuickLanguage {grid-area:language;align-self:end;justify-self:end;}
+.companionApp .wrap > header #hubSettings {grid-area:settings;align-self:end;justify-self:end;z-index:2;}
+.companionApp .wrap > header #hubSettings > summary {
+  display:grid;
+  place-content:center;
+  list-style:none;
+  width:44px;
+  height:44px;
+  padding:0;
+  font-size:1.16rem;
+}
+.companionApp #hubSettings > summary::-webkit-details-marker {display:none;}
+.companionApp .wrap > header #hubSettings[open] {grid-area:auto / 1 / auto / -1;justify-self:stretch;min-width:0;margin-top:4px;}
+.companionApp .wrap > header .hubCampaignContext {
+  grid-area:patch;
+  width:auto;
+  min-width:0;
+  margin:0;
+  align-self:start;
+  justify-self:stretch;
+}
+.companionApp .hubCampaignContext .hubPatchInline {
+  padding:0;
+  border:0;
+  background:transparent;
+  box-shadow:none;
+}
+.companionApp .hubCampaignContext .hubPatchInline .ctrls {gap:2px 5px;margin:0;display:flex;}
+.companionApp .hubCampaignContext .hubPatchInline #patch {flex:1 1 100%;width:100%;order:2;}
+.companionApp .hubCampaignContext .hubPatchInline #patchNotice {display:none;}
+.companionApp .hubCampaignContext #patchStatus {padding:1px 4px;border:0;background:transparent;}
+.companionApp .hubCampaignContext .hubDataNotice {margin:2px 0;font-size:.70rem;color:#f2dbac;line-height:1.4;}
+.vdLedger {
+  grid-area:ledger;
+  width:min(100%,540px,40%);
+  min-width:248px;
+  margin:0;
+  padding:5px 34px;
+  border:1px solid #b9925b;
+  background:var(--vd-frame-rail) left center/32px auto no-repeat,
+    var(--vd-frame-rail) right center/32px auto no-repeat,
+    linear-gradient(#302013,#161417 44%,#1d1712);
+  box-shadow:inset 0 0 0 2px #22180e,inset 0 0 0 3px #775334;
+}
+.companionApp .wrap > header .vdActRail {grid-area:rail;box-shadow:inset 0 0 0 2px #1b1410;border-color:#836340;}
+.vdRouteControls {
+  grid-area:tools;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:5px 13px;
+  min-width:0;
+}
+.vdRouteControls #hubToolbar {flex:0 1 282px;min-width:0;margin:0;}
+.vdScopePicker {display:flex;align-items:end;gap:5px;min-width:0;}
+.vdScopePicker label {flex:1 1 0;}
+.vdScopePicker button {display:none;}
+.companionApp .vdRouteControls #hubNav {
+  width:min(100%,460px);
+  min-width:0;
+  margin:0 0 0 auto;
+  border:0;
+}
+.companionApp .vdRouteControls #hubNav button {
+  border:0;
+  border-image:none;
+  border-radius:0;
+  background:#211b16;
+  box-shadow:none;
+  color:#f6e5c6;
+  min-width:44px;
+  min-height:44px;
+  padding:4px;
+  font-size:.78rem;
+  line-height:1.25;
+}
+.companionApp .vdRouteControls #hubNav button[aria-pressed="true"] {
+  background:#49301c;
+  box-shadow:inset 0 -2px #bc955f;
+}
+.companionApp .wrap > .foot {
+  margin:8px 0 0;
+  padding:8px 12px 11px;
+  border:1px solid #81613d;
+  background:linear-gradient(#1d1817,#100f10);
+  color:#efe3c9;
+}
+.companionApp .foot .headlinks {gap:0;align-items:center;}
+.companionApp .foot .headlinks > a {padding-inline:12px;border-inline-end:1px solid #735739;color:#f6dba5;}
+.companionApp #hubGeneralReport {color:#f8dca4;}
+.companionApp .foot .tips {padding-block:4px;}
+@media (min-width:1000px) {
+  .hubCampaignRoute:has(.vdRouteJournal) {
+    grid-template-columns:minmax(296px,32%) minmax(0,1fr);
+    gap:6px;
+  }
+}
+.vdRouteJournal {
+  padding:11px 13px 0;
+  background:linear-gradient(#1817197a,#151518ec 75%),var(--vd-stone) center top / 100% auto no-repeat,#18191b;
+}
+.vdRouteJournal::after {
+  content:"";
+  display:block;
+  height:clamp(175px,21vw,307px);
+  margin:0 -10px 5px;
+  background:linear-gradient(#18191b,transparent 42%,#17151226 88%,#191513),
+    url('./assets/vd001-r2/fortress-scene.webp') center 64%/cover no-repeat;
+}
+.companionApp .vdRouteJournal h3 {text-align:center;}
+.vdRouteJournal ol {padding-inline-start:13px;max-height:373px;}
+.vdRouteJournal li {padding:2px 0 2px 13px;}
+.vdRouteJournal li::before {width:20px;height:20px;inset:calc(50% - 10px) auto auto -11px;}
+.vdRouteJournal button {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 1.2em;
+  gap:5px;
+  align-items:center;
+  border-bottom-color:transparent;
+  background:#141415bd;
+}
+.vdRouteJournal button[data-risk]::after,.vdRouteJournal button[data-checked]::after {content:none;}
+.vdRouteTitle {min-width:0;}
+.vdRouteState {color:#f0a781;text-align:center;font-size:1.05rem;}
+.vdRouteJournal button[data-checked] .vdRouteTitle {text-decoration:line-through;}
+.vdRouteJournal button[data-checked] .vdRouteState {color:#d1e5a2;}
+.companionApp .hubCampaignRoute .hubWalkthrough {--journal-gutter:clamp(14px,2.6vw,38px);}
+.hubCampaignRoute .hubWalkthrough > .hubWalkFocus {
+  padding-block:18px 14px;
+  align-items:center;
+  background:var(--vd-frame-rail) center bottom/50px 7px no-repeat;
+  border-bottom:1px solid #a97a4d;
+}
+.companionApp .hubWalkFocus h2 {font-size:clamp(24px,2.35vw,37px);line-height:1.19;}
+.hubCampaignRoute .hubWalkNavigator {padding:7px 0;border-bottom:0;gap:6px 10px;}
+.companionApp .hubWalkthrough .hubQuestItems {color:#463019;background:#ebc9919e;border-color:#96633e;}
+.companionApp .hubWalkthrough .hubQuestItems > :is(strong,.hubSubtle) {color:inherit;}
+.companionApp .hubWalkthrough .hubQuestItem {color:#442d1a;background:#f1d8ac;border-color:#a47e52;}
+.companionApp .hubWalkthrough .hubSkippedRisk {
+  padding:12px 15px;
+  margin:6px 0 2px;
+  color:#fff1dc;
+  background:linear-gradient(#3a1b18ef,#2a1615),var(--vd-stone) center/cover;
+  border:1px solid #9c674a;
+  border-image:var(--vd-stop-banner) 42 54 / 10px 14px / 0 stretch;
+}
+.companionApp .hubWalkthrough .hubSkippedRisk button {min-height:44px;color:#ffecc9;}
+.companionApp .hubWalkthrough .hubSkippedRisk small {color:#f6d9b8;}
+.companionApp .hubWalkthrough :is(.vdObjective,.hubQuestLocation,.hubCurrentTaskFact) {
+  display:grid;
+  grid-template-columns:minmax(110px,155px) minmax(0,1fr);
+  gap:8px 10px;
+  align-items:start;
+  padding:0;
+  border:0;
+  background:none;
+}
+.companionApp .hubWalkthrough .hubQuestLocation>strong {padding-inline-start:35px;}
+.companionApp .hubWalkthrough .hubQuestLocation::after {top:5px;}
+.companionApp .hubWalkthrough :is(.vdObjective strong,.hubQuestLocation>strong,.hubCurrentTaskFact dt,.hubWalkInstructions>summary>span) {
+  display:block;
+  padding-block:5px;
+  padding-inline-end:8px;
+  background:linear-gradient(90deg,#4a2b18,#301f17);
+  border:1px solid #ae8050;
+  color:#ffedcd;
+}
+.companionApp .hubWalkthrough .hubCurrentTaskFact dt {padding-inline-start:8px;}
+.companionApp .hubWalkthrough .hubCurrentTaskFact dd {align-self:center;}
+.companionApp .hubWalkthrough .hubCurrentTaskFacts {margin:4px 0;display:grid;gap:5px;}
+.companionApp .hubWalkthrough .hubWalkInstructions {border:0;background:transparent;}
+.companionApp .hubWalkthrough .hubWalkInstructions>summary {padding:0 0 0 18px;width:fit-content;}
+.companionApp .hubWalkthrough .hubWalkInstructions>summary>span {display:inline-block;padding-inline-start:39px;}
+.companionApp .hubWalkthrough .hubWalkInstructions>summary::after {inset-inline-start:29px;}
+.companionApp .hubWalkthrough .hubTaskHeading {padding-top:5px;border:0;}
+.companionApp .hubWalkthrough :is(.hubInlineMark,.hubQuestConfirmation) {
+  min-height:44px;
+  padding:10px 12px;
+  align-items:center;
+}
+.companionApp .hubWalkthrough .hubInlineMark {
+  min-height:54px;
+  width:min(100%,530px);
+  margin-inline:auto;
+  justify-content:center;
+  text-align:start;
+}
+.companionApp .hubWalkthrough .hubQuestConfirmation {width:min(100%,530px);justify-self:center;}
+.companionApp .hubWalkthrough .hubStageLinks {display:grid;}
+.vdStepPair,.vdStepTools {display:flex;flex-wrap:wrap;gap:7px 10px;}
+.vdStepPair {justify-content:space-between;}
+.vdStepPair button {display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:125px;}
+.vdStepArrow {font-size:1.45em;line-height:.8;}
+.companionApp .hubWalkthrough .vdStepTools button {
+  border-image:none;
+  background:#e9c792;
+  color:#4c2b17;
+  text-shadow:none;
+  border-color:#9a693e;
+  box-shadow:none;
+}
+.hubStopDialog h2 {
+  padding:3px 0 12px;
+  background:var(--vd-frame-rail) center bottom/50px 7px no-repeat;
+  border-bottom:1px solid #ae8255;
+}
+.hubStopDialogActions button {min-width:44px;flex:1;}
+@media(max-width:999px) {
+  .companionApp .wrap > header {
+    grid-template-columns:minmax(0,1.4fr) auto minmax(0,1.25fr) 44px;
+    grid-template-areas:
+      "brand brand brand settings"
+      "character language patch patch"
+      "ledger ledger ledger ledger"
+      "tools tools tools tools";
+  }
+  .companionApp .wrap > header .vdActRail {display:none;}
+  .vdBrand {min-height:87px;}
+  .vdBrand::after {width:65px;top:-7px;}
+  .companionApp .wrap > header .vdQuickLanguage {align-self:center;}
+  .companionApp .wrap > header #hubSettings {align-self:center;}
+  .vdScopePicker .vdScopeArrow {
+    display:block;
+    width:44px;
+    min-width:44px;
+    min-height:44px;
+    padding:0;
+    font-size:1.6rem;
+    color:#fff2d2;
+    background:#281e1a;
+    border-image:var(--vd-button-dark) 39 57 fill / 8px 11px / 0 stretch;
+  }
+}
+@media(max-width:700px) {
+  .companionApp .wrap {width:calc(100% - 8px);padding:5px;margin:4px auto 10px;}
+  .companionApp .wrap > header {
+    grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr) 44px;
+    gap:3px 5px;
+    padding:3px 3px 6px;
+  }
+  .vdBrand {grid-column:1/-1;width:calc(100% - 82px);min-height:81px;padding:28px 0 0;justify-items:center;text-align:center;}
+  .vdBrand::before {width:min(100%,235px);left:50%;top:0;translate:-50% 0;}
+  .vdBrand::after {width:55px;left:50%;top:-2px;translate:-50% 0;}
+  .companionApp .wrap > header .vdBrand h1 {font-size:clamp(20px,6.05vw,27px);}
+  .companionApp .wrap > header #hubSettings {grid-row:1;grid-column:4;}
+  .companionApp .wrap > header #hubSettings[open] {grid-row:5;grid-column:1/-1;}
+  .companionApp .wrap > header .hubCampaignContext {display:contents;}
+  .companionApp .hubCampaignContext .hubPatchInline {grid-area:patch;min-width:0;width:100%;align-self:start;}
+  .companionApp .hubCampaignContext .hubPatchInline label {white-space:normal;font-size:.71rem;}
+  .companionApp .hubCampaignContext .hubDataNotice {
+    grid-row:3;
+    grid-column:1/-1;
+    text-align:center;
+  }
+  .companionApp .wrap > header {grid-template-areas:
+    "brand brand brand settings"
+    "character language patch patch"
+    ". . . ."
+    "ledger ledger ledger ledger"
+    "tools tools tools tools";}
+  .companionApp .wrap > header #hubSettings[open] {grid-row:6;}
+  .companionApp .wrap > header #hubCampaignBar {align-self:start;}
+  .companionApp .hubProfileLabel {font-size:.71rem;}
+  .companionApp .hubProfile #addChar {font-size:1rem;}
+  .companionApp .hubCampaignContext #patchStatus {display:none;}
+  .companionApp .hubCampaignContext .hubPatchInline #patch {padding-inline:3px;font-size:.74rem;}
+  .companionApp .hubProfile .ctrls select {padding-inline:4px;font-size:.73rem;}
+  .vdLedger {min-width:0;width:min(100%,340px);padding-block:3px;display:block;}
+  .vdRouteControls {display:grid;justify-content:stretch;gap:3px;}
+  .vdRouteControls #hubToolbar {padding:0;}
+  .vdScopePicker .hubCampaignField>span {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%);}
+  .vdScopePicker select {text-align:center;}
+  .companionApp .vdRouteControls #hubNav {margin:0;width:100%;}
+  .companionApp .vdRouteControls #hubNav button {font-size:.72rem;}
+  .hubCampaignRoute .hubWalkthrough > .hubWalkFocus {padding-block:10px 13px;}
+  .companionApp .hubWalkFocus h2 {font-size:clamp(22px,5.7vw,27px);}
+  .companionApp .hubWalkthrough :is(.vdObjective,.hubQuestLocation,.hubCurrentTaskFact) {
+    grid-template-columns:1fr;
+    gap:3px;
+  }
+  .companionApp .hubWalkthrough :is(.vdObjective strong,.hubQuestLocation>strong,.hubCurrentTaskFact dt) {justify-self:start;}
+  .companionApp .hubWalkthrough .vdStepPair button {min-width:0;flex:1 1 44%;}
+  .companionApp .foot .headlinks > a {padding-inline:8px;}
+}
+
+.companionApp .hubWalkthrough .hubCurrentTaskFacts .hubCurrentTaskFact dt {color:#4e2b12;}
+@media(min-width:1000px) {
+  .companionApp .wrap > header {
+    grid-template-columns:minmax(0,1.13fr) minmax(0,.82fr) minmax(0,.55fr) minmax(0,.98fr) 46px;
+  }
+  .vdBrand {min-height:128px;}
+  .vdBrand::before {
+    width:clamp(310px,95%,410px);
+    height:auto;
+    aspect-ratio:352/184;
+    top:-16px;
+    background-size:contain;
+  }
+  .companionApp .hubCampaignContext .hubPatchInline #patchNotice {
+    display:block;
+    margin:3px 0 0;
+    color:#e8d6b3;
+    font-size:.73rem;
+  }
+}
+@media(max-width:700px) {
+  .companionApp .wrap > header {grid-template-columns:minmax(0,1.26fr) 92px minmax(0,.74fr) 44px;}
+  .companionApp .hubProfile #addChar {
+    position:absolute;
+    top:23px;
+    inset-inline-start:3px;
+    height:44px;
+    border-image:var(--vd-button-dark) 39 57 fill / 9px 12px / 0 stretch;
+  }
+}
+.companionApp .hubStopDialog .hubStopDialogActions button[data-stop-dialog-cancel] {color:#fff;}
+.companionApp #hubView .vdRouteJournal h3 {
+  background:linear-gradient(#541c16,#2b1110);
+  border-image:var(--vd-stop-banner) 42 54 / 10px 14px / 0 stretch;
+}
+/* Approved supplemental art and independent QA refinements. */
+.vdBrand {isolation:isolate;min-height:108px;padding-top:31px;}
+.vdBrand::before {
+  top:auto;
+  bottom:0;
+  left:50%;
+  translate:-50% 0;
+  width:clamp(395px,104%,515px);
+  height:auto;
+  aspect-ratio:1152/300;
+  background-image:url('./assets/vd001-supplemental/title-plaque-wide-small.webp');
+}
+.vdBrand::after {
+  z-index:1;
+  top:-7px;
+  left:50%;
+  width:clamp(64px,5vw,76px);
+  aspect-ratio:1;
+  translate:-50% 0;
+  background-image:url('./assets/vd001-supplemental/medallion-center-small.webp');
+}
+.companionApp .wrap > header .vdBrand h1 {z-index:1;font-size:clamp(32px,3.55vw,51px);padding-top:6px;}
+.companionApp header .vdBrand .kicker {z-index:1;margin-top:0;line-height:1.3;background:#171411eb;}
+.vdFlank {display:none;}
+@media(min-width:1000px) {
+  .vdBrand::before {
+    background-image:image-set(url('./assets/vd001-supplemental/title-plaque-wide-small.webp') 1x,url('./assets/vd001-supplemental/title-plaque-wide.webp') 2x);
+  }
+  .vdBrand::after {
+    background-image:image-set(url('./assets/vd001-supplemental/medallion-center-small.webp') 1x,url('./assets/vd001-supplemental/medallion-center.webp') 2x);
+  }
+  .vdFlank {
+    display:block;
+    position:absolute;
+    z-index:-2;
+    width:clamp(150px,14vw,200px);
+    aspect-ratio:8/5;
+    bottom:1px;
+    pointer-events:none;
+    background:center/contain no-repeat;
+  }
+  .vdFlankLeft {
+    right:calc(100% - 13px);
+    background-image:image-set(url('./assets/vd001-supplemental/flank-left-small.webp') 1x,url('./assets/vd001-supplemental/flank-left.webp') 2x);
+  }
+  .vdFlankRight {
+    left:calc(100% - 13px);
+    background-image:image-set(url('./assets/vd001-supplemental/flank-right-small.webp') 1x,url('./assets/vd001-supplemental/flank-right.webp') 2x);
+  }
+  .companionApp .wrap > header :is(#hubCampaignBar,.hubCampaignContext,.vdQuickLanguage) {z-index:1;}
+  .companionApp .wrap > header #hubCampaignBar,.companionApp .wrap > header .hubCampaignContext {max-width:300px;}
+  .companionApp .wrap > header .hubCampaignContext {justify-self:end;width:100%;}
+}
+.companionApp .hubProfile .ctrls .vdCharacterAnchor {
+  width:48px;
+  height:48px;
+  flex:none;
+  object-fit:contain;
+  pointer-events:none;
+}
+.companionApp .hubProfile .ctrls select {
+  border:1px solid #b28a52;
+  background:linear-gradient(#282017,#161617);
+  box-shadow:inset 0 0 0 2px #37271d,inset 0 0 0 3px #694720;
+  padding-inline:8px 5px;
+}
+.vdPatchSelect,.vdStepSelect {position:relative;min-width:0;display:block;}
+.companionApp .hubPatchInline .vdPatchSelect {flex:1 1 100%;width:100%;order:2;}
+.companionApp .hubPatchInline .vdPatchSelect #patch,.vdStepSelect #hubCurrentStep {display:block;width:100%;min-height:44px;}
+.vdPatchCompact,.vdStepSelect > span {
+  display:none;
+  pointer-events:none;
+  position:absolute;
+  inset:2px;
+  align-items:center;
+  justify-content:space-between;
+  color:#fff0cf;
+  background:linear-gradient(#24201a,#161718);
+  font-weight:700;
+  font-size:.8rem;
+  line-height:1.15;
+  padding:4px 6px;
+}
+.vdPatchCompact::after,.vdStepSelect > span::after {
+  content:"";
+  inline-size:.34em;
+  block-size:.34em;
+  margin-inline:3px;
+  border:solid currentColor;
+  border-width:0 1px 1px 0;
+  rotate:45deg;
+}
+.vdLedger {
+  --vd-ledger-height:24px;
+  --vd-ledger-cap:60px;
+  display:block;
+  min-height:var(--vd-ledger-height);
+  padding:3px calc(var(--vd-ledger-cap) - 8px);
+  line-height:1.35;
+  border:0;
+  box-shadow:none;
+  background:url('./assets/vd001-supplemental/progress-left.webp') left center/var(--vd-ledger-cap) var(--vd-ledger-height) no-repeat,
+    url('./assets/vd001-supplemental/progress-right.webp') right center/var(--vd-ledger-cap) var(--vd-ledger-height) no-repeat,
+    url('./assets/vd001-supplemental/progress-middle.webp') center/calc(100% - 2 * var(--vd-ledger-cap) + 2px) var(--vd-ledger-height) no-repeat;
+}
+.vdScopePicker label {min-width:0;position:relative;}
+.vdScopePicker #hubCampaignAct {
+  border-color:#a97b46;
+  background:linear-gradient(#5d3016,#231710);
+  border-image:var(--vd-button-active) 42 53 fill / 8px 12px / 0 stretch;
+}
+.vdScopePicker .vdScopeArrow:disabled,.vdStepPair button:disabled {opacity:.5;}
+.companionApp .vdRouteJournal li {border-left-color:#98663c;}
+.companionApp .vdRouteJournal button:not([aria-current]) {
+  background:transparent;
+  border-block-end:1px solid #b18a543b;
+  border-radius:0;
+}
+.vdRouteState:empty {
+  display:block;
+  inline-size:.76em;
+  block-size:.76em;
+  margin-inline:auto;
+  border:1px solid #b8966b;
+  border-radius:1px;
+  background:#191511;
+  box-shadow:inset 0 0 0 1px #130e0b;
+}
+.vdRouteJournal button[aria-current] .vdRouteState:empty {border-color:#ffe2a0;}
+.vdRouteJournal::after {
+  margin-top:-2px;
+  background-image:linear-gradient(#191719 0%,#191719b8 10%,#19171942 29%,transparent 47%,#17151230 90%,#191513),url('./assets/vd001-r2/fortress-scene.webp');
+}
+.companionApp .hubCampaignRoute .hubWalkthrough {
+  background-image:radial-gradient(ellipse at 46% 35%,#ffe9c0bd,#f2d3a492 64%,#b3764666),var(--vd-parchment);
+}
+.hubCampaignRoute .hubWalkthrough > .hubWalkFocus {
+  background:var(--vd-frame-rail) center bottom / auto 8px no-repeat,
+    linear-gradient(90deg,transparent,#957345 23%,#8b5c33 77%,transparent) center calc(100% - 4px)/100% 1px no-repeat;
+}
+.companionApp #hubView .vdActSeal {
+  min-width:70px;
+  padding:7px 9px;
+  background:#4e1a17;
+  border-image:var(--vd-stop-banner) 42 54 / 8px 10px / 0 stretch;
+}
+.companionApp .hubWalkthrough :is(.vdObjective > strong,.hubQuestLocation > strong,.hubWalkInstructions > summary > span) {
+  position:relative;
+  min-width:0;
+  padding:4px 7px 4px 31px;
+  line-height:1.35;
+  display:inline-flex;
+  align-items:center;
+  min-height:30px;
+}
+.companionApp .hubWalkthrough :is(.vdObjective > strong,.hubQuestLocation > strong,.hubWalkInstructions > summary > span)::before {
+  content:"";
+  position:absolute;
+  top:50%;
+  left:5px;
+  translate:0 -50%;
+  width:20px;
+  height:20px;
+  background:var(--vd-label-art) center/contain no-repeat;
+  pointer-events:none;
+}
+.vdObjective {--vd-label-art:url('./assets/vd001-supplemental/objective-dialogue.webp');}
+.hubQuestLocation {--vd-label-art:url('./assets/vd001-r2/icon-location.webp');}
+.hubWalkInstructions {--vd-label-art:url('./assets/vd001-r2/icon-book.webp');}
+.companionApp .hubWalkthrough :is(.hubQuestLocation,.hubWalkInstructions > summary)::after {content:none;}
+.companionApp .hubWalkthrough .hubQuestLocation {padding-inline-start:0;}
+.companionApp .hubWalkthrough .hubQuestLocation > span {align-self:center;}
+.companionApp .hubWalkthrough .hubCurrentTaskFact dt {
+  padding:2px 3px 2px 0;
+  border:0;
+  color:#4e2b12;
+  background:none;
+  box-shadow:none;
+}
+.companionApp .hubWalkthrough .hubCurrentTaskFact dd {line-height:1.55;}
+.companionApp .hubWalkthrough .hubCurrentTaskFacts {
+  border-block:1px solid #9d6c414d;
+  padding-block:5px;
+}
+.companionApp .hubWalkthrough [data-stop-state="hold"] > strong,
+.companionApp .hubWalkthrough .hubSkippedRisk > strong {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  line-height:1.3;
+}
+.companionApp .hubWalkthrough [data-stop-state="hold"] > strong::before,
+.companionApp .hubWalkthrough .hubSkippedRisk > strong::before {
+  content:"";
+  display:block;
+  flex:none;
+  width:42px;
+  height:42px;
+  background:url('./assets/vd001-supplemental/stop-medallion.webp') center/contain no-repeat;
+}
+.companionApp .hubWalkthrough :is(.hubInlineMark,.hubQuestConfirmation) input[type="checkbox"] {
+  appearance:none;
+  display:grid;
+  flex:none;
+  place-content:center;
+  inline-size:22px;
+  block-size:22px;
+  background:#fff1d3;
+  border:2px solid #66421f;
+  border-radius:2px;
+  cursor:pointer;
+  box-shadow:inset 0 0 0 1px #a77744;
+}
+.companionApp .hubWalkthrough :is(.hubInlineMark,.hubQuestConfirmation) input:checked {
+  background:#263d2c;
+  border-color:#25482d;
+  box-shadow:none;
+}
+.companionApp .hubWalkthrough :is(.hubInlineMark,.hubQuestConfirmation) input:checked::after {
+  content:"";
+  width:10px;
+  height:6px;
+  border:2px solid #fff3d3;
+  border-width:0 0 2px 2px;
+  rotate:-45deg;
+  translate:0 -1px;
+}
+.companionApp .hubWalkthrough .hubQuestConfirmation {
+  border:1px dashed #9c7046;
+  background:#e9c89657;
+  justify-content:flex-start;
+}
+.companionApp .hubWalkthrough :is(.hubInlineMark,.hubQuestConfirmation) input:disabled {opacity:.55;cursor:not-allowed;}
+.companionApp .hubWalkthrough .vdStepPair button {min-height:50px;white-space:normal;}
+.companionApp .hubWalkthrough .vdStepTools>button {background:#3b281a;color:#ffecca;border-color:#805335;font-size:.78rem;}
+.companionApp .wrap > .foot .headlinks {
+  display:flex;
+  gap:0;
+  flex-wrap:wrap;
+  margin:0 0 8px;
+  border-bottom:1px solid #77573c;
+}
+.companionApp .foot .headlinks #hubGeneralReport {margin:0;}
+.companionApp .foot .vdFooterSource > summary,.vdOriginalPatch > summary {cursor:pointer;min-height:44px;padding-block:10px;}
+.companionApp .foot .vdFooterStorage {margin:2px 0 0;}
+@media(max-width:999px) {
+  .vdBrand {min-height:97px;}
+  .vdBrand::after {width:56px;top:-4px;}
+}
+@media(max-width:700px) {
+  .companionApp .wrap > header {grid-template-columns:minmax(0,1.56fr) 92px minmax(0,.44fr) 44px;gap:3px 5px;}
+  .vdBrand {min-height:80px;padding-top:26px;padding-bottom:5px;}
+  .vdBrand::before {width:min(265px,calc(100% + 25px));left:50%;bottom:1px;}
+  .vdBrand::after {width:42px;top:-2px;}
+  .companionApp .wrap > header .vdBrand h1 {font-size:clamp(20px,6.05vw,27px);padding-top:3px;}
+  .companionApp .hubProfile .ctrls .vdCharacterAnchor {width:36px;height:44px;}
+  .companionApp .hubProfile .ctrls select {padding-inline:4px 1px;}
+  .companionApp .hubCampaignContext #patchStatus {display:block;font-size:.64rem;line-height:1.1;min-height:0;}
+  .vdPatchCompact,.vdStepSelect > span {display:flex;}
+  .companionApp .hubPatchInline #patch {color:transparent;}
+  .companionApp .hubPatchInline #patch option {color:#fff0cc;background:#181714;}
+  .companionApp .hubWalkthrough .hubWalkNavigator #hubCurrentStep {color:transparent;}
+  .vdLedger {--vd-ledger-cap:46px;--vd-ledger-height:19px;}
+  .hubCampaignRoute .hubWalkNavigator > .vdStepSelect {grid-row:2;grid-column:1/-1;}
+  .hubCampaignRoute .hubWalkNavigator {padding-block:3px;gap:5px;}
+  .companionApp .hubWalkthrough [data-stop-state="hold"] > strong::before,
+  .companionApp .hubWalkthrough .hubSkippedRisk > strong::before {width:34px;height:34px;}
+  .companionApp .hubWalkthrough .vdStepPair button {padding:4px 6px;}
+}
+
+.vdPatchCompact {display:flex;}
+.companionApp .hubPatchInline .vdPatchSelect #patch {color:transparent;}
+.companionApp .hubPatchInline .vdPatchSelect #patch option {color:#fff0cc;background:#181714;}
+.companionApp .vdRouteJournal button:not([aria-current]) {border-color:transparent;border-block-end-color:#b18a543b;}
+.companionApp #hubView .hubWalkFocus .vdActSeal {border-image:var(--vd-stop-banner) 42 54 / 8px 10px / 0 stretch;background:#4e1a17;}
+.companionApp #hubView .hubCurrentTaskFacts .hubCurrentTaskFact dt {padding:2px 3px 2px 0;border:0;color:#4e2b12;background:none;box-shadow:none;}
+@media(min-width:1000px) {.vdBrand::after {top:-39px;width:68px;}}
+@media(max-width:700px) {.vdBrand::after {width:36px;top:-6px;}}
+
+@media(min-width:701px) and (max-width:999px) {
+  .vdBrand {grid-column:1/-1;width:calc(100% - 88px);}
+  .vdBrand::after {top:-9px;width:44px;}
+}
+@media(max-width:700px) {
+  .vdBrand::after {top:-10px;}
+}
+/* Independent QA final repair. Keep the supplied artwork inside the control grid. */
+.vdPreferences {display:contents;}
+.companionApp .wrap > header {position:relative;z-index:3;}
+.companionApp .vdCharacterSelect {position:relative;display:block;min-width:0;flex:1 1 0;}
+.companionApp .vdCharacterSelect select {width:100%;}
+.companionApp :is(.vdCharacterSelect select,.vdPatchSelect select,.vdScopePicker select) {
+  appearance:none;
+  min-height:44px;
+  border:1px solid #987746;
+  border-image:var(--vd-button-dark) 39 57 fill / 8px 11px / 0 stretch;
+  box-shadow:inset 0 0 0 1px #1a130e,inset 0 2px 3px #b4915638;
+}
+.companionApp .hubProfile .vdCharacterSelect select {
+  padding-inline:8px 21px;
+  text-overflow:ellipsis;
+  background:#1d1714;
+  border-image:var(--vd-button-dark) 39 57 fill / 8px 11px / 0 stretch;
+}
+.vdCharacterSelect::after,.vdScopePicker label::after {
+  content:"";
+  position:absolute;
+  inset-inline-end:10px;
+  inset-block-end:19px;
+  width:6px;
+  height:6px;
+  border:solid #ffe4af;
+  border-width:0 2px 2px 0;
+  rotate:45deg;
+  pointer-events:none;
+}
+.companionApp .vdScopePicker #hubCampaignAct {padding-inline:22px;}
+.companionApp .vdPatchSelect .vdPatchCompact {
+  background:none;
+  inset:1px;
+  padding-inline:7px;
+}
+.companionApp .vdPatchSelect .vdPatchCompact::after {flex:none;margin-inline:4px 2px;}
+.companionApp .wrap > header #hubSettings {
+  position:relative;
+  z-index:5;
+  align-self:center;
+  width:44px;
+  height:44px;
+  padding:0;
+  border:0;
+  background:none;
+  box-shadow:none;
+}
+.companionApp .wrap > header #hubSettings[open] {
+  grid-area:settings;
+  justify-self:end;
+  margin:0;
+  min-width:44px;
+}
+.companionApp #hubSettings[open]::details-content {
+  position:absolute;
+  inset-block-start:calc(100% + 5px);
+  inset-inline-end:0;
+  width:min(400px,calc(100vw - 34px));
+  box-sizing:border-box;
+  max-height:min(68dvh,580px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:9px;
+  background:#221a15;
+  border:2px solid #997048;
+  box-shadow:inset 0 0 0 2px #392819,0 10px 24px #000b;
+}
+.vdMenuPatch #patchStatus {white-space:normal;color:#ffe9c2;}
+.vdMenuPatch #patchNotice {color:#edd8b4;line-height:1.45;}
+.vdMenuPatch {padding:4px 3px;margin-block:4px 8px;border-bottom:1px solid #987042;}
+.vdMenuActions:not([hidden]) {display:grid;gap:4px;padding-bottom:5px;}
+.companionApp .vdMenuActions :is(#addChar,#hubNav button) {min-height:44px;}
+.companionApp .vdMenuActions #hubNav {margin:0;padding:0;position:static;display:grid;grid-template-columns:1fr;}
+.companionApp .vdMenuActions #hubNav button {width:100%;text-align:start;}
+.companionApp header .vdBrand .kicker {
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  margin:0;
+  padding-inline:1px;
+  text-shadow:0 1px 3px #080602,0 0 4px #080602;
+}
+.vdBrand::before {bottom:auto;top:50%;translate:-50% -24%;}
+@media (min-width:1000px) {
+  .companionApp .wrap > header {
+    grid-template-columns:minmax(238px,1fr) minmax(0,2.55fr) minmax(238px,1fr);
+    grid-template-areas:"character brand preferences" "ledger ledger ledger" "rail rail rail" "tools tools tools";
+  }
+  .vdPreferences {
+    grid-area:preferences;
+    display:grid;
+    grid-template-columns:max-content minmax(0,1fr) 44px;
+    grid-template-areas:"language patch settings";
+    position:relative;
+    align-items:center;
+    gap:3px 5px;
+    width:100%;
+    max-width:292px;
+    justify-self:end;
+    z-index:2;
+  }
+  .companionApp .wrap > header .hubCampaignContext {display:contents;}
+  .companionApp .hubCampaignContext .hubPatchInline {grid-area:patch;min-width:0;}
+  .companionApp .hubCampaignContext .hubDataNotice {
+    position:absolute;
+    inset:calc(100% + 3px) 0 auto;
+    text-align:start;
+    margin:0;
+  }
+  .companionApp .wrap > header .vdQuickLanguage {align-self:center;}
+  .companionApp .wrap > header #hubCampaignBar {justify-self:start;width:100%;max-width:275px;}
+  .vdBrand {min-height:133px;padding:59px 0 3px;}
+  .vdBrand::before {width:min(450px,85%);}
+  .vdBrand::after {top:-25px;width:clamp(71px,5.6vw,81px);}
+  .vdFlank {width:min(31%,176px);bottom:3px;}
+  .vdFlankLeft {inset-inline:0 auto;}
+  .vdFlankRight {inset-inline:auto 0;}
+}
+@media (min-width:701px) and (max-width:999px) {
+  .companionApp .wrap > header {
+    grid-template-areas:"brand brand brand settings" "character language patch patch"
+      "notice notice notice notice" "ledger ledger ledger ledger" "tools tools tools tools";
+  }
+  .companionApp .wrap > header .hubCampaignContext {display:contents;}
+  .companionApp .hubCampaignContext .hubPatchInline {grid-area:patch;min-width:0;}
+  .companionApp .hubCampaignContext .hubDataNotice {grid-area:notice;margin:0;text-align:center;}
+  .vdBrand {min-height:105px;padding-top:40px;}
+  .vdBrand::after {top:-10px;width:57px;}
+}
+@media (max-width:700px) {
+  .companionApp .wrap > header {
+    grid-template-columns:minmax(0,1fr) 90px minmax(69px,.69fr) 44px;
+    grid-template-areas:"brand brand brand settings" "character language patch patch"
+      "notice notice notice notice" "ledger ledger ledger ledger" "tools tools tools tools";
+    gap:3px 4px;
+  }
+  .vdBrand {min-height:77px;padding:34px 0 2px;width:calc(100% - 55px);justify-self:start;}
+  .vdBrand::before {width:min(276px,100%);}
+  .vdBrand::after {top:-10px;width:45px;}
+  .companionApp .wrap > header #hubSettings[open] {grid-area:settings;}
+  .companionApp .wrap > header #hubCampaignBar,
+  .companionApp .hubCampaignContext .hubPatchInline {align-self:center;}
+  .companionApp .hubProfile .ctrls .vdCharacterAnchor {width:30px;}
+  .companionApp .hubCampaignContext .hubDataNotice {grid-area:notice;margin:0;padding-block:1px;}
+}
+@media (max-width:315px) {
+  .companionApp .wrap > header {
+    grid-template-columns:minmax(0,1fr) 92px 44px;
+    grid-template-areas:"brand brand settings" "character language language" "patch patch patch"
+      "notice notice notice" "ledger ledger ledger" "tools tools tools";
+  }
+  .companionApp .wrap > header #hubSettings {grid-area:settings;}
+}
+@media (max-width:340px) {
+  .companionApp .hubProfile .ctrls .vdCharacterAnchor {width:26px;}
+  .companionApp .hubProfile .vdCharacterSelect select {padding-inline-start:5px;}
+}
+.companionApp :is(.wrap > header,.vdPreferences) :is(.hubProfileLabel,#hubPatchLabel) {
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%);white-space:nowrap;
+}
+.companionApp .hubCampaignContext .hubPatchInline .ctrls {display:block;}
+.companionApp .hubCampaignContext .hubPatchInline .vdPatchSelect {width:100%;}
+.companionApp #hubView .vdScopePicker label::after {inset-inline-end:12px;}
+.companionApp :is(.wrap > .vdFrame,.hubWalkthrough > .vdFrame,.vdRouteJournal > .vdFrame) {
+  --vd-rail-depth:clamp(9px,1.05vw,15px);
+  background-size:var(--vd-rail-depth) calc(100% - var(--vd-rail-depth)),var(--vd-rail-depth) calc(100% - var(--vd-rail-depth));
+}
+.companionApp :is(.wrap > .vdFrame,.hubWalkthrough > .vdFrame,.vdRouteJournal > .vdFrame)::before,
+.companionApp :is(.wrap > .vdFrame,.hubWalkthrough > .vdFrame,.vdRouteJournal > .vdFrame)::after {
+  height:var(--vd-rail-depth);
+  inset-inline:calc(var(--vd-rail-depth) - 1px);
+  background-size:auto var(--vd-rail-depth),auto;
+}
+.companionApp :is(.wrap > .vdFrame,.hubWalkthrough > .vdFrame,.vdRouteJournal > .vdFrame) .vdCorner {
+  width:clamp(34px,4.5vw,67px);
+}
+.companionApp .hubCampaignRoute .hubWalkthrough > .hubWalkFocus {
+  --vd-heading-ornament:clamp(22px,3.5vw,50px);
+  background:radial-gradient(ellipse,#f6d797 14%,#b58246 44%,#603918 64%,transparent 70%) center calc(100% - 3px)/11px 8px no-repeat,
+    url('./assets/vd001-supplemental/progress-left.webp') calc(50% - var(--vd-heading-ornament) / 2) bottom / var(--vd-heading-ornament) 11px no-repeat,
+    url('./assets/vd001-supplemental/progress-right.webp') calc(50% + var(--vd-heading-ornament) / 2) bottom / var(--vd-heading-ornament) 11px no-repeat,
+    linear-gradient(90deg,transparent,#957345 23%,#8b5c33 77%,transparent) center calc(100% - 6px)/100% 1px no-repeat;
+}
+.companionApp #hubView .hubWalkFocus .vdActSeal {
+  border-width:2px;
+  border-radius:8px 2px;
+  border-image:var(--vd-stop-banner) 42 54 / 9px 12px / 0 stretch;
+  background:linear-gradient(#882a20,#521c17 48%,#311412);
+  box-shadow:inset 0 0 0 2px #210e0d,inset 0 0 0 3px #a7644938;
+}
+.companionApp .hubWalkthrough :is(.vdObjective,.hubQuestLocation) {
+  grid-template-columns:minmax(95px,21%) minmax(0,1fr);
+  align-items:center;
+  gap:6px;
+  margin-inline:0;
+}
+.companionApp .hubWalkthrough :is(.vdObjective > strong,.hubQuestLocation > strong) {
+  width:100%;
+  margin:0;
+  color:#ffedcb;
+  background:linear-gradient(100deg,#603e23,#332116);
+  box-shadow:inset 0 0 0 1px #dfb4774d;
+  border-color:#966137;
+}
+.companionApp .hubWalkthrough .hubNextAction > .hubQuestLocation {padding:0;margin-inline:0;}
+.companionApp .hubWalkthrough .hubWalkInstructions > summary {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  padding:0 5px;
+  color:#523117;
+}
+.companionApp .hubWalkthrough .hubWalkInstructions > summary > span {
+  color:inherit;
+  border:0;
+  background:none;
+  box-shadow:none;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  padding-inline-start:27px;
+}
+.companionApp .hubWalkthrough .hubWalkInstructions > summary > span::before {inset-inline-start:2px;}
+.companionApp .hubWalkthrough .hubWalkInstructions > summary::after {
+  content:"";
+  position:static;
+  border:solid currentColor;
+  border-width:0 2px 2px 0;
+  width:7px;
+  height:7px;
+  rotate:45deg;
+  background:none;
+}
+.companionApp .hubWalkthrough .hubWalkInstructions[open] > summary::after {rotate:225deg;}
+.companionApp .hubWalkthrough :is([data-stop-state="hold"],.hubSkippedRisk) > strong {
+  color:#ffe0a8;
+  font-size:clamp(1.05rem,1.45vw,1.22rem);
+  font-weight:800;
+  text-shadow:0 1px 3px #2a0906;
+}
+.companionApp .hubWalkthrough :is([data-stop-state="hold"],.hubSkippedRisk) > strong::before {
+  width:clamp(39px,4vw,49px);
+  height:clamp(39px,4vw,49px);
+}
+.companionApp .hubWalkthrough .hubInlineMark {
+  border:2px solid #856134;
+  border-image:var(--vd-button-dark) 39 57 / 9px 13px / 0 stretch;
+  min-height:58px;
+  padding-inline:16px;
+  background:linear-gradient(#ffe8b5,#eac785 50%,#d6a462),var(--vd-parchment);
+  box-shadow:inset 0 0 0 2px #6f4325,inset 0 0 0 4px #f7de9f,0 2px 4px #3b210647;
+  color:#362010;
+  font-weight:800;
+}
+.companionApp .hubWalkthrough .hubInlineMark:has(input:checked) {background:#e2dfaa;}
+.companionApp .hubWalkthrough .hubInlineMark:has(input:disabled) {background:#e5cba0;}
+.companionApp .hubWalkthrough .hubQuestConfirmation {font-size:.91rem;}
+.companionApp .hubWalkthrough .vdStepPair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}
+.companionApp .hubWalkthrough .vdStepPair button {min-width:0;}
+.companionApp .hubWalkthrough .vdStepTools > button {
+  min-height:44px;
+  background:#edcf9a;
+  color:#4b2916;
+  border:1px solid #8e6037;
+  border-image:none;
+  text-shadow:none;
+}
+@media (max-width:700px) {
+  .companionApp .hubWalkthrough :is(.vdObjective,.hubQuestLocation) {grid-template-columns:105px minmax(0,1fr);}
+  .companionApp .hubWalkthrough .hubWalkInstructions {margin-block:0;}
+}
+
+@supports (appearance:base-select) {
+  .companionApp :is(.vdCharacterSelect select,.vdPatchSelect select,.vdScopePicker select),
+  .companionApp :is(.vdCharacterSelect select,.vdPatchSelect select,.vdScopePicker select)::picker(select) {
+    appearance:base-select;
+  }
+  .companionApp :is(.vdCharacterSelect select,.vdPatchSelect select,.vdScopePicker select)::picker-icon {display:none;}
+  .companionApp :is(.vdCharacterSelect select,.vdPatchSelect select,.vdScopePicker select)::picker(select) {
+    inline-size:max-content;
+    min-inline-size:anchor-size(width);
+    max-inline-size:min(360px,calc(100vw - 36px));
+    max-block-size:min(52dvh,420px);
+    overflow:auto;
+    margin:3px 0;
+    padding:4px;
+    color:#fff0cb;
+    background:#211913;
+    border:1px solid #a77a49;
+    box-shadow:0 5px 16px #000b;
+    font:inherit;
+  }
+  .companionApp .vdPatchSelect select::picker(select) {position-area:block-end span-inline-start;}
+  .companionApp :is(.vdCharacterSelect select,.vdPatchSelect select,.vdScopePicker select) option {
+    min-block-size:44px;
+    padding:8px;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    color:#fff0cb;
+    background:#211913;
+  }
+  .companionApp :is(.vdCharacterSelect select,.vdPatchSelect select,.vdScopePicker select) option:checked {
+    color:#fff0cb;
+    background:#5d321a;
+  }
+  .companionApp :is(.vdCharacterSelect select,.vdPatchSelect select,.vdScopePicker select) option:focus-visible {
+    outline:2px solid #f6ce84;
+    outline-offset:-2px;
+  }
+}
+
+@supports (appearance:base-select) {
+  .companionApp :is(.vdCharacterSelect select,.vdPatchSelect select) {
+    block-size:44px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+}
+
+.companionApp .hubProfile .vdCharacterSelect select {color:transparent;}
+.companionApp .hubProfile .vdCharacterSelect option {color:#fff0cb;background:#211913;}
+.vdCharacterCompact {
+  position:absolute;
+  inset-inline:8px 22px;
+  top:50%;
+  translate:0 -50%;
+  pointer-events:none;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  color:#fff0cb;
+  font-size:.8rem;
+}
+
+/* Closure retest: compact utility controls and ornament inside the approved frame. */
+@media (min-width:701px) {
+  .vdRouteControls {justify-content:center;gap:5px 10px;}
+  .vdRouteControls #hubToolbar {flex:0 1 274px;}
+  .vdRouteControls .hubCampaignField {
+    display:grid;
+    grid-template-columns:max-content minmax(0,1fr);
+    align-items:center;
+    gap:7px;
+  }
+  .vdRouteControls .hubCampaignField > span {margin:0 0 0 2px;}
+  .companionApp .vdRouteControls #hubNav {width:min(100%,395px);margin:0;}
+  .companionApp .vdRouteControls #hubNav button,
+  .companionApp .hubProfile #addChar {
+    color:#f6e5c6;
+    border:1px solid #926c43;
+    border-radius:3px;
+    border-image:var(--vd-button-dark) 39 57 fill / 8px 11px / 0 stretch;
+    background:#27201a;
+    box-shadow:inset 0 0 0 1px #181313;
+    min-height:44px;
+  }
+  .companionApp .vdRouteControls #hubNav button[aria-pressed="true"] {
+    color:#fff2d1;
+    background:#51361f;
+    border-image:var(--vd-button-active) 42 53 fill / 8px 11px / 0 stretch;
+    box-shadow:none;
+  }
+}
+
+.vdBrand {
+  --vd-plaque-art:url('./assets/vd001-supplemental/title-plaque-wide-small.webp');
+  --vd-plaque-start:16px;
+  --vd-plaque-cap-top:33px;
+  --vd-plaque-cap-bottom:17px;
+  align-content:center;
+  padding-block:calc(var(--vd-plaque-start) + var(--vd-plaque-cap-top) + 3px)
+    calc(var(--vd-plaque-cap-bottom) + 3px);
+}
+.vdBrand::before {
+  inset-block:var(--vd-plaque-start) 0;
+  height:auto;
+  aspect-ratio:auto;
+  translate:-50% 0;
+  background:none;
+  border-image:var(--vd-plaque-art) 35% 18% 31% fill /
+    var(--vd-plaque-cap-top) 18% var(--vd-plaque-cap-bottom) / 0 stretch;
+}
+.companionApp .wrap > header .vdBrand h1 {
+  padding-top:0;
+}
+.companionApp header .vdBrand .kicker {
+  max-width:calc(100% - 20px);
+  text-wrap:balance;
+}
+@media (min-width:1000px) {
+  .vdBrand {
+    --vd-plaque-art:image-set(url('./assets/vd001-supplemental/title-plaque-wide-small.webp') 1x,
+      url('./assets/vd001-supplemental/title-plaque-wide.webp') 2x);
+    --vd-plaque-start:34px;
+    --vd-plaque-cap-top:22px;
+    --vd-plaque-cap-bottom:19px;
+  }
+  .companionApp .wrap > header .vdBrand h1 {font-size:clamp(32px,3.3vw,47px);}
+}
+@media (max-width:700px) {
+  .vdBrand {
+    --vd-plaque-start:9px;
+    --vd-plaque-cap-top:27px;
+    --vd-plaque-cap-bottom:12px;
+  }
+  .companionApp header .vdBrand .kicker {letter-spacing:.015em;}
+}
+
+.companionApp .hubWalkthrough :is(.vdObjective > strong,.hubQuestLocation > strong) {
+  border:1px solid #987555;
+  border-radius:4px;
+  border-image:var(--vd-button-dark) 39 57 fill / 6px 10px / 0 stretch;
+  background:#41291c;
+  box-shadow:none;
+}
+.companionApp .hubWalkthrough .hubWalkNavigator #hubCurrentStep {
+  background:linear-gradient(#f8e2b5,#e6c18a);
+  border:1px solid #996d44;
+  border-radius:4px;
+  color:#412617;
+  box-shadow:inset 0 0 0 1px #fff0cc;
+}
+.companionApp .hubWalkthrough .hubWalkNavigator #hubCurrentStep option {
+  background:#f5dfb6;
+  color:#412617;
+}
+@media (max-width:700px) {
+  .companionApp .hubWalkthrough .hubWalkNavigator #hubCurrentStep {color:transparent;}
+  .companionApp .hubWalkthrough .vdStepSelect > span {
+    background:none;
+    color:#412617;
+    padding-inline:9px;
+  }
+}
+@supports (appearance:base-select) {
+  .companionApp .hubWalkthrough .vdStepSelect select,
+  .companionApp .hubWalkthrough .vdStepSelect select::picker(select) {appearance:base-select;}
+  .companionApp .hubWalkthrough .vdStepSelect select {
+    min-block-size:44px;
+    block-size:44px;
+    overflow:hidden;
+    white-space:nowrap;
+    text-overflow:ellipsis;
+  }
+  .companionApp .hubWalkthrough .vdStepSelect select::picker(select) {
+    inline-size:max-content;
+    min-inline-size:anchor-size(width);
+    max-inline-size:min(43rem,calc(100vw - 36px));
+    max-block-size:min(52dvh,420px);
+    overflow:auto;
+    padding:4px;
+    margin-block:3px;
+    color:#412617;
+    background:#f5dfb6;
+    border:1px solid #996d44;
+    box-shadow:0 5px 16px #0008;
+    font:inherit;
+  }
+  .companionApp .hubWalkthrough .vdStepSelect select option {
+    min-block-size:44px;
+    padding:8px;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .companionApp .hubWalkthrough .vdStepSelect select option:checked {background:#e6c28b;}
+  .companionApp .hubWalkthrough .vdStepSelect select option:focus-visible {
+    outline:2px solid #663215;
+    outline-offset:-2px;
+  }
+  @media (max-width:700px) {
+    .companionApp .hubWalkthrough .vdStepSelect select::picker-icon {display:none;}
+  }
+}
+
+.companionApp .hubWalkthrough .hubInlineMark {
+  border:3px double #8b5b32;
+  border-image:none;
+  border-radius:7px 3px;
+  background:linear-gradient(#fff0c99e,#efd5a39c),var(--vd-parchment) center/cover;
+  box-shadow:inset 0 0 0 1px #faf0ce,inset 0 0 0 3px #c09761,0 2px 4px #3b210647;
+}
+.companionApp .hubWalkthrough .vdStepPair button {
+  min-height:48px;
+  padding:6px 8px;
+  font:700 .88rem/1.35 JournalThai,Tahoma,sans-serif;
+  color:#fff1ce;
+  border:1px solid #986a44;
+  border-radius:4px;
+  border-image:var(--vd-button-dark) 39 57 fill / 9px 12px / 0 stretch;
+  box-shadow:none;
+  background:#26201b;
+}
+.companionApp .hubWalkthrough .vdStepPair button[data-step-nav="next"] {
+  border-image:var(--vd-stop-banner) 42 54 / 9px 12px / 0 stretch;
+  background:linear-gradient(#703120,#481c15);
+}
+.companionApp .hubWalkthrough .vdStepPair button:disabled {
+  opacity:.65;
+  filter:none;
+}
+
+@media (min-width:701px) and (max-width:999px) {
+  .vdRouteControls .hubCampaignField {display:block;}
+  .vdRouteControls .hubCampaignField > span {
+    position:absolute;
+    width:1px;
+    height:1px;
+    margin:0;
+    overflow:hidden;
+    clip-path:inset(100%);
+  }
+}
+@media (max-width:700px) {
+  .vdBrand {padding-bottom:calc(var(--vd-plaque-cap-bottom) + 7px);}
+  .vdBrand::before {bottom:4px;}
+}
+.companionApp .hubWalkthrough :is(.vdObjective > strong,.hubQuestLocation > strong) {
+  border-image:var(--vd-button-dark) 39 57 / 8px 12px / 0 stretch;
+  background:linear-gradient(100deg,#694726,#332116);
+  box-shadow:inset 0 0 0 1px #d6ab6c80,inset 0 0 0 3px #2c1b12;
+}
+.companionApp .hubWalkthrough .hubWalkNavigator #hubCurrentStep {
+  appearance:none;
+  padding-inline-end:29px;
+}
+.companionApp .hubWalkthrough .vdStepSelect::after {
+  content:"";
+  position:absolute;
+  inset-inline-end:12px;
+  top:calc(50% - 5px);
+  width:7px;
+  height:7px;
+  border:solid #54351d;
+  border-width:0 2px 2px 0;
+  rotate:45deg;
+  pointer-events:none;
+}
+.companionApp .hubWalkthrough .vdStepSelect > span::after {content:none;}
+@supports (appearance:base-select) {
+  .companionApp .hubWalkthrough .hubWalkNavigator #hubCurrentStep {appearance:base-select;}
+  .companionApp .hubWalkthrough .vdStepSelect select::picker-icon {display:none;}
+}
+
+/* Restore the mockup's local anchors without changing the route or controls. */
+.vdScopePicker .hubCampaignField > .vdScopeValue {display:none;}
+
+@media (min-width:1000px) {
+  body[data-hub-tab="route"].companionApp .wrap > header {
+    --vd-desktop-scope-width:clamp(118px,11.2vw,157px);
+    grid-template-areas:"character brand preferences" "ledger ledger ledger" "rail rail rail";
+  }
+  body[data-hub-tab="route"].companionApp .wrap > header .vdActRail {
+    padding-inline-end:calc(var(--vd-desktop-scope-width) + 15px);
+  }
+  body[data-hub-tab="route"] .vdRouteControls {
+    grid-area:rail;
+    width:var(--vd-desktop-scope-width);
+    justify-self:end;
+    align-self:center;
+    margin-inline-end:8px;
+    z-index:1;
+  }
+  body[data-hub-tab="route"] .vdRouteControls #hubToolbar {flex:1 1 auto;padding:0;}
+  body[data-hub-tab="route"] .vdRouteControls .hubCampaignField {display:block;}
+  body[data-hub-tab="route"] .vdRouteControls .hubCampaignField > span:first-child {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip-path:inset(100%);
+  }
+  body[data-hub-tab="route"] .vdRouteControls .hubCampaignField select {
+    padding-inline:9px 24px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  body[data-hub-tab="route"] .vdRouteControls .hubCampaignField select option {white-space:normal;}
+  .vdLedger {width:min(50%,675px);}
+  .companionApp .hubCampaignRoute:has(.vdRouteJournal) {margin-inline:clamp(12px,1.35vw,20px);}
+  .companionApp .hubCampaignRoute .hubWalkthrough {--journal-gutter:clamp(34px,3.15vw,46px);}
+  .vdRouteJournal ol {max-height:clamp(249px,19.4vw,280px);}
+  .companionApp .hubWalkthrough .hubInlineMark {width:min(100%,clamp(365px,31vw,445px));}
+  .companionApp .hubWalkthrough .vdStepPair {
+    grid-template-columns:repeat(2,minmax(0,clamp(157px,16vw,230px)));
+    justify-content:space-between;
+  }
+}
+@media (min-width:701px) and (max-width:999px) {
+  .vdLedger {width:min(100%,360px);}
+}
+@media (max-width:700px) {
+  .vdBrand {
+    width:min(276px,calc(100% - 86px));
+    justify-self:center;
+    translate:calc(-1 * clamp(5px,1.8vw,7px)) 0;
+  }
+  .vdBrand::before {width:100%;}
+  .companionApp .vdScopePicker #hubCampaignAct {color:transparent;}
+  .companionApp .vdScopePicker #hubCampaignAct option {color:#fff0cb;}
+  .vdScopePicker .hubCampaignField > .vdScopeValue {
+    display:grid;
+    position:absolute;
+    inset:0 24px;
+    width:auto;
+    height:auto;
+    place-content:center;
+    clip-path:none;
+    pointer-events:none;
+    overflow:visible;
+    text-align:center;
+    text-wrap:balance;
+    font-size:.88rem;
+    line-height:1.24;
+    color:#fff2d2;
+  }
+  .companionApp .hubWalkthrough .vdStepPair {gap:5px clamp(13px,5.6vw,22px);}
+}
+@media (min-width:375px) and (max-width:700px) {
+  .companionApp .hubCampaignRoute {margin-inline:4px;}
+  .vdScopePicker .vdScopeArrow {width:clamp(54px,15.8vw,67px);}
+}
+.companionApp .hubCampaignRoute .hubWalkthrough > .hubWalkFocus {align-items:flex-start;}
+.companionApp #hubView .hubWalkFocus .vdActSeal {width:clamp(72px,23.5vw,94px);}
+@media (min-width:1000px) {
+  .companionApp #hubView .hubWalkFocus .vdActSeal {width:clamp(104px,10.25vw,148px);min-height:48px;display:grid;place-content:center;}
+}
+.companionApp .hubWalkthrough :is(.vdObjective,.hubQuestLocation) {
+  grid-template-columns:minmax(95px,19%) minmax(0,1fr);
+  align-items:start;
+}
+.companionApp .hubWalkthrough .hubQuestLocation > span {align-self:start;}
+@media (max-width:700px) {
+  .companionApp .hubWalkthrough :is(.vdObjective,.hubQuestLocation) {
+    grid-template-columns:clamp(101px,29vw,116px) minmax(0,1fr);
+  }
+}
+.companionApp .hubWalkthrough .hubInlineMark {display:flex;}
+.companionApp .hubWalkthrough .hubInlineMark > span {flex:0 1 auto;min-width:0;}
+.companionApp .hubWalkthrough .hubInlineMark > input[type="checkbox"] {inline-size:26px;block-size:26px;}
+.companionApp #hubView .hubWalkthrough .vdStepPair button[data-step-nav="next"] {
+  background:#581e19;
+  background-image:linear-gradient(#793126,#461613);
+  border-image:var(--vd-stop-banner) 42 54 / 9px 12px / 0 stretch;
+}
+.companionApp #hubView .hubWalkthrough .vdStepTools > button {
+  background:#f0d9a9;
+  color:#4b2916;
+  border:1px solid #966743;
+  border-image:none;
+  box-shadow:none;
+  text-shadow:none;
+}
+
+.companionApp .hubWalkthrough .hubStageLinks .vdStepPair > button {width:100%;justify-self:stretch;}
+.vdRouteJournal button {grid-template-columns:minmax(0,1fr) 24px;}
+.vdRouteJournal li::before {width:22px;height:22px;inset:calc(50% - 11px) auto auto -12px;}
+.vdRouteState:empty {inline-size:17px;block-size:17px;}
+
+/* Positional QA: preserve the verified axes while restoring the reference's plaque and rail. */
+.vdLedger {
+  --vd-ledger-height:34px;
+  --vd-ledger-cap:66px;
+  line-height:1.26;
+  padding:5px calc(var(--vd-ledger-cap) - 10px);
+  font-size:.92rem;
+}
+@media (max-width:700px) {
+  .vdLedger {--vd-ledger-height:31px;--vd-ledger-cap:55px;font-size:.86rem;}
+}
+@media (min-width:1000px) {
+  .vdLedger {
+    --vd-ledger-height:39px;
+    --vd-ledger-cap:clamp(74px,7.6vw,110px);
+    width:min(47%,635px);
+    font-size:1rem;
+  }
+  .vdBrand {
+    --vd-plaque-start:19px;
+    --vd-plaque-cap-top:22px;
+    --vd-plaque-cap-bottom:19px;
+    min-height:143px;
+    align-content:start;
+    gap:7px;
+  }
+  .vdBrand::after {top:-29px;width:clamp(62px,4.8vw,69px);}
+  .vdFlank {top:-23px;bottom:auto;width:min(31%,194px);}
+  .companionApp .wrap > header .vdBrand h1 {font-size:clamp(34px,3.6vw,51px);}
+  body[data-hub-tab="route"].companionApp .wrap > header .vdActRail {padding-inline-end:7px;}
+  body[data-hub-tab="route"] .vdMenuActions .vdRouteControls {
+    grid-area:auto;
+    align-self:stretch;
+    justify-self:stretch;
+    width:100%;
+    margin:3px 0 0;
+    padding:7px 0 2px;
+    border-block-start:1px solid #805c37;
+  }
+  body[data-hub-tab="route"] .vdMenuActions .vdRouteControls .hubCampaignField > span:first-child {
+    position:static;
+    width:auto;
+    height:auto;
+    overflow:visible;
+    clip-path:none;
+    margin-block-end:4px;
+  }
+  body[data-hub-tab="route"] .vdMenuActions .vdRouteControls .hubCampaignField select {min-height:44px;}
+  body:not([data-hub-tab="route"]) .vdMenuActions .vdRouteControls:empty {display:none;}
+  .vdRouteJournal ol {
+    padding:2px clamp(12px,1.35vw,20px) 7px clamp(23px,2.65vw,38px);
+    scroll-padding-block:3px;
+  }
+  .vdRouteJournal li {padding-inline-start:clamp(15px,1.75vw,25px);}
+  .vdRouteJournal::after {margin-top:0;border-block-start:1px solid #927049;}
+}
+.companionApp .hubWalkthrough .hubWalkNavigator #hubCurrentStep {color:transparent;}
+.companionApp .hubWalkthrough .vdStepSelect > .vdStepFull,
+.companionApp .hubWalkthrough .vdStepSelect > .vdStepShort {
+  position:absolute;
+  display:block;
+  pointer-events:none;
+  inset:50% 27px auto 10px;
+  translate:0 -50%;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:#412617;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.companionApp .hubWalkthrough .vdStepSelect > .vdStepFull {font-size:.92rem;}
+.companionApp .hubWalkthrough .vdStepSelect > .vdStepShort {display:none;}
+@media (max-width:700px) {
+  .companionApp .hubWalkthrough .vdStepSelect > .vdStepFull {display:none;}
+  .companionApp .hubWalkthrough .vdStepSelect > .vdStepShort {display:block;}
+}
+
+@media (min-width:1000px) {
+  body[data-hub-tab="route"].companionApp .wrap > header #hubCampaignBar {grid-area:character;}
+  body[data-hub-tab="route"].companionApp .wrap > header .vdActRail {grid-area:rail;}
+  .companionApp #hubSettings .hubLanguagePanel {display:block;}
+}
+
+/* Text layout: measure the label inside the frame and leave the native controls intact. */
+.vdPatchVersion {display:none;}
+.vdLedger {display:grid;place-items:center;padding-block:3px;}
+.vdLedgerCopy {color:#fff0d3;text-align:center;}
+.vdLedgerCopy b {color:#ffd587;font-weight:800;}
+.companionApp[data-description-lang="en"] header .vdBrand .kicker {
+  font-family:JournalCinzel,Georgia,serif;
+  line-height:1.36;
+  letter-spacing:.025em;
+}
+.companionApp .hubWalkthrough .vdStepPair > button {
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.vdStepPair .vdStepArrow {flex:none;}
+.vdStepPair .vdStepLabel {min-width:0;text-align:center;text-wrap:balance;}
+.companionApp .hubWalkthrough :is(.vdObjective > strong,.hubQuestLocation > strong) {line-height:1.5;}
+.companionApp .hubWalkthrough :is(.vdObjective > p,.hubQuestLocation > span) {padding-block-start:4px;line-height:1.5;}
+.companionApp .vdCharacterSelect {align-self:center;}
+.companionApp .vdCharacterSelect select {display:block;}
+.vdCharacterSelect::after,.vdScopePicker .hubCampaignField::after,
+.companionApp .vdPatchSelect .vdPatchCompact::after {
+  position:absolute;
+  width:6px;
+  height:6px;
+  margin:0;
+  border:solid #ffe4af;
+  border-width:0 2px 2px 0;
+  rotate:45deg;
+}
+.vdCharacterSelect::after,.companionApp .vdPatchSelect .vdPatchCompact::after {
+  inset-block:50% auto;
+  inset-inline-end:10px;
+  translate:0 calc(-50% - 1px);
+}
+.vdScopePicker .hubCampaignField::after {inset-block-end:20px;}
+.companionApp .vdPatchSelect .vdPatchCompact {padding-inline-end:23px;}
+@media (min-width:1000px) {
+  .companionApp[data-hub-tab="route"] .wrap > header {row-gap:3px;}
+  .companionApp[data-hub-tab="route"] .wrap > header .vdActRail {
+    margin-inline:clamp(24px,3.35vw,49px);
+  }
+  .vdBrand {padding-block-end:calc(var(--vd-plaque-cap-bottom) + 1px);}
+  .vdBrand::before {width:min(480px,91%);}
+}
+@media (min-width:1400px) {
+  .vdFlank {width:min(31%,206px);}
+  .vdFlankLeft {inset-inline-start:-8px;}
+  .vdFlankRight {inset-inline-end:-4px;}
+}
+@media (min-width:1000px) and (max-width:1199px) {
+  .vdPatchVerbose {display:none;}
+  .vdPatchVersion {display:inline;}
+}
+@media (min-width:316px) and (max-width:700px) {
+  .companionApp .wrap > header {grid-template-columns:minmax(0,1fr) 92px minmax(38px,46px) 44px;}
+}
+@media (min-width:360px) and (max-width:700px) {
+  .companionApp .wrap > header {
+    --vd-patch-space:clamp(0px,calc((100vw - 360px) / 2),14px);
+    grid-template-columns:minmax(0,1fr) 92px calc(46px - min(4px,var(--vd-patch-space))) 44px;
+  }
+  .companionApp .hubCampaignContext .hubPatchInline {
+    width:calc(94px - var(--vd-patch-space));
+    justify-self:end;
+  }
+}
+@media (max-width:700px) {
+  .companionApp .wrap > header #hubSettings {inset-block-start:8px;}
+  .companionApp .hubProfile .ctrls .vdCharacterAnchor {width:42px;height:44px;}
+  .companionApp .vdPatchSelect .vdPatchCompact {padding-inline-start:9px;}
+  .vdPatchVerbose {display:none;}
+  .vdPatchVersion {display:inline;}
+  .companionApp header .vdBrand .kicker {max-width:calc(100% - 20px);line-height:1.36;}
+  .companionApp[data-description-lang="en"] header .vdBrand .kicker {letter-spacing:0;max-width:calc(100% - 30px);}
+  .companionApp .hubCampaignRoute .hubWalkthrough > .hubWalkFocus {
+    display:grid;
+    grid-template-columns:clamp(54px,calc(20vw - 8px),71px) minmax(0,1fr);
+    column-gap:8px;
+  }
+  .companionApp #hubView .hubWalkFocus .vdActSeal {
+    width:100%;
+    min-width:0;
+    margin-block-start:1px;
+    padding-inline:4px;
+  }
+  .companionApp .hubWalkFocus h2 {min-width:0;line-height:1.24;}
+  .companionApp .hubWalkFocus > :not(.vdActSeal,h2) {grid-column:1 / -1;}
+  .companionApp .hubWalkFocus .hubQuestItems {margin-block-start:6px;}
+  .companionApp .hubWalkthrough .hubWalkNavigator {align-items:start;}
+  .companionApp .hubWalkNavigator .hubWalkStageProgress {white-space:normal;}
+}
+
+.companionApp .hubWalkthrough .hubWalkNavigator .hubStepPosition,
+.companionApp .hubWalkthrough .hubWalkNavigator .hubWalkStageProgress > strong {
+  font-size:.82rem;
+  line-height:1.38;
+}
+@media (max-width:700px) {
+  .companionApp .hubWalkthrough .hubWalkNavigator .hubStepPosition {align-self:start;padding:0;}
+  .companionApp .hubWalkFocus h2 {text-wrap:pretty;}
+  .companionApp .hubWalkthrough .vdStepPair [data-step-nav="next"] .vdStepLabel {
+    max-inline-size:clamp(67px,24vw,96px);
+    text-wrap:wrap;
+  }
+}
+@media (max-width:359px) {
+  .companionApp .hubWalkthrough .vdStepPair [data-step-nav="next"] .vdStepLabel {max-inline-size:68px;}
+}
+@media (min-width:701px) {
+  .companionApp .hubWalkNavigator .hubWalkStageProgress:has(> progress) {
+    position:relative;
+    display:block;
+    align-self:center;
+  }
+  .companionApp .hubWalkNavigator .hubWalkStageProgress > progress {
+    position:absolute;
+    inset-inline:0;
+    inset-block-start:calc(100% + 3px);
+  }
+}
+
+
+/* Keep the character name legible without moving or shrinking the 44px-tall controls. */
+@media (min-width:316px) and (max-width:359px) {
+  .companionApp .wrap > header {
+    grid-template-columns:minmax(0,1fr) 92px clamp(15px,calc(15px + (100vw - 320px) / 2),35px) 44px;
+  }
+  .companionApp .hubProfile .ctrls .vdCharacterAnchor {width:30px;}
+  .companionApp .hubProfile .vdCharacterCompact {inset-inline:6px 19px;}
+}
+.companionApp .hubVisitNote {
+  margin-block:.5rem;
+  padding:.6rem .75rem;
+  border-inline-start:3px solid #916332;
+  background:#f0d6ac;
+  color:#372517;
+}
+.companionApp .hubVisitNote p {margin:.28rem 0;overflow-wrap:anywhere;}
+.companionApp .hubVisitNote details {margin-block-start:.35rem;}
+.companionApp .hubVisitNote summary {cursor:pointer;font-weight:700;min-height:44px;align-content:center;}
+.companionApp .hubVisitNote summary:focus-visible {outline:2px solid #71471f;outline-offset:2px;}
+.companionApp .hubVisitNote ol {margin:.4rem 0 0;padding-inline-start:1.35rem;}
+
+.poeBetaNotice {box-sizing:border-box;color:#fff0ce;background:#2e2118;border:1px solid #9c6d38;border-radius:.35rem;margin:.6rem auto;padding:.65rem .85rem;width:calc(100% - 20px);max-width:1390px;font: 1rem/1.5 JournalThai,system-ui,sans-serif}
+.poeBetaNotice p {margin:.15rem 0 .25rem;}
+.poeBetaNotice div {display:flex;flex-wrap:wrap;gap:.55rem 1.2rem;}
+.poeBetaNotice a {color:#ffcf7d;text-decoration:underline;text-underline-offset:.17em;}
+.poeBetaNotice a:focus-visible {outline:2px solid #ffcf7d;outline-offset:3px;}
+.poeBetaNotice .poeBetaEN, html:lang(en) .poeBetaNotice .poeBetaTH {display:none;}
+html:lang(en) .poeBetaNotice .poeBetaEN {display:inline;}

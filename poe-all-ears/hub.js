@@ -298,7 +298,7 @@ function reportDraft(type,id,act,phase){
 function reportLink(type,id,act,phase){
  const link=el("a",tr("รายงานข้อมูลผิด (ต้องเข้าสู่ระบบ GitHub)","Report an issue (GitHub login required)"),"hubReport");
  const url=new URL("https://github.com/zatanz/ggg/issues/new");
- url.searchParams.set("title","[PoE All Ears R12] "+type+" "+(id??phase));
+ url.searchParams.set("title","[PoE All Ears R13] "+type+" "+(id??phase));
  url.searchParams.set("body",reportDraft(type,id,act,phase));
  link.href=url.toString();link.target="_blank";link.rel="noopener noreferrer";return link;
 }

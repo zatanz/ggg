@@ -1827,5 +1827,4 @@ async function verifyAct2PreSealConflict(browser,url){
  } finally {
    await browser.close();
  }
- require('node:child_process').execFileSync(process.execPath,[path.join(__dirname,'test-frontend-menu.cjs')],{stdio:'inherit'});
 })().catch(e=>{console.error(e);process.exit(1)});

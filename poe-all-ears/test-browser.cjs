@@ -1358,6 +1358,8 @@ async function verifyAct2PreSealConflict(browser,url){
  assert.equal(await stageItems('waypoints'),1,'Act10 Control Blocks Waypoint linked');
  await chooseRouteStep(hub,hub.locator('#hubView [data-steam-act="10"] .hubWalkNavigator select'),'6');
  assert.equal(await stageItems('lore'),1,'Act10 Desecrated Chambers Cultist Tract mapped');
+ assert.match(await hub.locator('#hubView .hubWalkActions').textContent(),/ก่อนส่ง The Staff of Purity.*#479.*#480.*หลังส่ง.*#481/,'Thai Act 10 orders Sin before the staff hand-in and Lilly after');
+ assert.match(await hub.locator('#hubView .hubVisitNote').innerText(),/#479–480.*ก่อน.*#481.*หลัง/,'The pre-hand-in reminder is visible outside collapsed instructions');
  assert.equal((await hub.locator('#hubView .hubQuestItems').innerText()).includes('The Staff of Purity'),true,'Act10 Death and Rebirth correct item');
  const staffArt=hub.locator('#hubView [data-visual-phase="chamber-staff"]');
  await staffArt.locator(':scope > summary').click();
@@ -1368,6 +1370,7 @@ async function verifyAct2PreSealConflict(browser,url){
  await selectSetting('hubDescriptionLanguage','en');
  assert.equal((await hub.locator('#hubView .hubWalkActions').textContent()).includes('Bannon'),true,'Act10 English story instructions concrete');
  assert.equal((await staffArt.locator('.hubVisualCheck').innerText()).includes('Staff of Purity'),true,'Act10 English visual check identifies item');
+ assert.match(await staffArt.locator('.hubVisualCheck').innerText(),/#479–480.*before handing over.*#481.*after completing/,'English Act 10 visual guidance orders Sin before the hand-in and Lilly after');
  await selectSetting('hubGameNames','en');
  await selectSetting('hubDescriptionLanguage','th');
  await chooseRouteStep(hub,hub.locator('#hubView [data-steam-act="10"] .hubWalkNavigator select'),'7');
@@ -1379,6 +1382,7 @@ async function verifyAct2PreSealConflict(browser,url){
  assert.equal((await hub.locator('#hubView [data-phase="kitava-after"]').innerText()).includes('Lilly'),true,'Act10 post-Kitava Lilly dialogue present');
  assert.equal(await hub.locator('#hubView [data-post-quest-review="kitava-after"]').evaluate(x=>x.open),true,'Act10 post-Kitava review is visible and accessible');
  assert.equal((await hub.locator('#hubView [data-post-quest-review="kitava-after"]').innerText()).includes('484'),true,'Act10 final post-quest explanation distinguishes historical All Ears counter');
+ assert.match(await hub.locator('#hubView .hubWalkActions').textContent(),/Karui Shores.*Weylam: Kitava.*Sin: Innocence/,'Act 10 offers the conflicting post-Kitava topics as additional observations');
  await hub.setViewportSize({width:375,height:812});
  assert.equal(await hub.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),true,'Act9/10 source-guided route fits 375px mobile');
  await hub.setViewportSize({width:1280,height:900});

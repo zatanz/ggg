@@ -36,12 +36,12 @@ guide.acts[10]=[
     "actions": [
       "มาถึง Oriath Docks แล้วเปิด Waypoint ก่อนเดินเรื่องต่อ",
       "ฟัง Sin, Lilly Roth, Weylam Roth และ Lani ทุกหัวข้อที่เปิด รวมถึง Welcome, Trading, Vilenta, Kitava และ The Dark Ember",
-      "กลับไปคุย Lani: Lilly หลังรู้จัก Lilly Roth และ Lani: Weylam หลังคุย Weylam แล้ว อย่าติ๊กหัวข้อจากการเจอ NPC โดยไม่ได้ฟัง"
+      "กลับไปคุย Lani: Lilly หลังรู้จัก Lilly Roth และ Lani: Weylam หลังคุย Weylam แล้ว ฟัง Lani: Vilenta (#466) ในรอบนี้ก่อนออกไปล่า Vilenta บทตอนรับรางวัลใช้ชื่อเดียวกันแต่เป็นคนละบท"
     ],
     "actionsEN": [
       "Upon arrival at Oriath Docks, activate its Waypoint.",
       "Speak to Sin, Lilly Roth, Weylam Roth and Lani about their available topics, including Welcome, Trading, Vilenta, Kitava and The Dark Ember.",
-      "After meeting Lilly and Weylam, revisit Lani for Lilly and Weylam topics; check each only after hearing it."
+      "After meeting Lilly and Weylam, revisit Lani for those topics. Hear Lani: Vilenta (#466) on this first visit before hunting Vilenta; the reward dialogue has the same title but is a different line."
     ],
     "stop": null,
     "stopEN": null,
@@ -106,12 +106,12 @@ guide.acts[10]=[
     "actions": [
       "หลังช่วย Bannon และทำ Safe Passage สำเร็จ ให้กลับ Oriath Docks แล้วคุย Lilly Roth หัวข้อ Tsoatha (ID 471)",
       "ตรวจ Lilly Roth: The Teardrop (ID 472) เมื่อหัวข้อเปิด แล้วรับเควสต์ Map to Tsoatha",
-      "จากนั้นต้องไปหา The Teardrop และกลับมาส่ง Lilly อีกครั้ง จึงจะถือว่าเควสต์รองเสร็จ"
+      "ในรอบกลับเมืองนี้ ให้คุย Sin เรื่อง Kitava (#479) และ Bannon (#480) ด้วยถ้าหัวข้อขึ้น อย่ารอจนส่งไม้เท้าให้ Bannon ส่วนการหาและส่ง The Teardrop เป็นเควสต์เสริมอีกขั้น"
     ],
     "actionsEN": [
       "After rescuing Bannon and completing Safe Passage, return to Oriath Docks and hear Lilly Roth: Tsoatha (#471).",
       "Hear Lilly Roth: The Teardrop (#472) when available, and accept Map to Tsoatha.",
-      "Map to Tsoatha is a separate optional quest: find The Teardrop and return it to Lilly; hearing this dialogue alone does not complete it."
+      "On this visit also hear Sin’s Kitava (#479) and Bannon (#480) topics if offered; do not wait until after handing over the staff. Finding and delivering The Teardrop is a separate side quest."
     ],
     "stop": null,
     "stopEN": null,
@@ -246,12 +246,12 @@ guide.acts[10]=[
     "actions": [
       "ผ่าน The Torched Courts ไป The Desecrated Chambers แล้วตรวจ Waypoint",
       "อ่าน Cultist Tract - And Our Father (Lore ID 123) และหา The Staff of Purity",
-      "นำ The Staff of Purity กลับไปให้ Bannon เพื่อดำเนินเควสต์ Death and Rebirth แล้วจึงตรวจบทสนทนาที่เปิดหลังจบเควสต์"
+      "ก่อนส่ง The Staff of Purity ให้ Bannon ตรวจว่าฟัง Sin: Kitava (#479) และ Bannon (#480) แล้ว หลังส่งและจบเควสต์จึงตรวจ Lilly: Innocence (#481)"
     ],
     "actionsEN": [
       "Enter The Desecrated Chambers via The Torched Courts and activate its Waypoint.",
       "Read Cultist Tract - And Our Father (lore #123) and recover The Staff of Purity from the ruined Chamber of Innocence.",
-      "Return The Staff of Purity to Bannon for Death and Rebirth; do not mark post-quest dialogue before completing the quest."
+      "Before handing Bannon the Staff of Purity, check that you heard Sin: Kitava (#479) and Bannon (#480). Check Lilly: Innocence (#481) after completing Death and Rebirth."
     ],
     "stop": null,
     "stopEN": null,
@@ -266,8 +266,8 @@ guide.acts[10]=[
       "asset": "./assets/act10-bannon-staff-quest.svg",
       "title": "Death and Rebirth · KEEP QUEST-STATE ORDER",
       "alt": "ภาพจำลองลำดับเควสต์ Death and Rebirth บอกว่าต้องตรวจบทสนทนาเมื่อใด ไม่ใช่ภาพหน้าจอเกมจริง",
-      "check": "อ่าน Lore Cultist Tract #123 ใน Desecrated Chambers หา Staff of Purity ให้ Bannon และตรวจบทสนทนา Sin: Kitava/Bannon (#479–480), Lilly: Innocence (#481) หลังเควสต์",
-      "checkEN": "Read Cultist Tract lore #123, deliver Staff of Purity to Bannon, then check Sin: Kitava / Bannon (#479–480) and Lilly: Innocence (#481) after Death and Rebirth.",
+      "check": "ฟัง Sin: Kitava/Bannon (#479–480) ก่อนส่งไม้เท้า จบเควสต์แล้วจึงตรวจ Lilly: Innocence (#481)",
+      "checkEN": "Hear Sin: Kitava / Bannon (#479–480) before handing over the Staff of Purity. Check Lilly: Innocence (#481) after completing Death and Rebirth.",
       "source": "https://www.poewiki.net/wiki/Guide:All_Ears_achievement#Act_10",
       "status": "mock-not-in-game"
     }
@@ -275,8 +275,8 @@ guide.acts[10]=[
   {
     "id": "bannon-sacrifice",
     "place": "Oriath Docks",
-    "heading": "หลัง Bannon เสียสละ · คุย Sin และ Lilly",
-    "headingEN": "After Bannon's sacrifice · check Sin and Lilly",
+    "heading": "คุย Sin ก่อนส่งไม้เท้า",
+    "headingEN": "Hear Sin before the staff hand-in",
     "quest": "Death and Rebirth",
     "dialogueIds": [
       479,
@@ -287,21 +287,21 @@ guide.acts[10]=[
     "waypointIds": [],
     "sidequestIds": [],
     "actions": [
-      "เมื่อ Bannon ใช้ The Staff of Purity ปลุก Innocence และจบ Death and Rebirth ให้ตรวจ Sin: Kitava (#479) และ Bannon (#480) ตามจังหวะหัวข้อที่ปลดล็อก",
+      "Sin: Kitava (#479) และ Bannon (#480) ให้ฟังหลังช่วย Bannon และก่อนส่ง The Staff of Purity ถ้าฟังแล้วให้ติ๊กสองหัวข้อนี้ ไม่ต้องฟังซ้ำ",
       "กลับคุย Lilly Roth: Innocence (#481) ซึ่งเปิดหลัง Death and Rebirth",
-      "ก่อนเดินไป The Canals ให้ตรวจหัวข้อที่ยังไม่ติ๊ก และเทียบในเกมจริงหาก Bannon ไม่อยู่แล้ว"
+      "หากส่งไม้เท้าไปแล้วแต่ยังไม่ได้ฟัง Sin ให้ตรวจว่าหัวข้อยังขึ้นไหม อย่าติ๊กแทนการฟังจริง"
     ],
     "actionsEN": [
-      "After Bannon uses The Staff of Purity to revive Innocence and Death and Rebirth completes, check Sin: Kitava (#479) and Bannon (#480) when available.",
+      "Hear Sin: Kitava (#479) and Bannon (#480) after rescuing Bannon and before handing over the Staff of Purity. If already heard, mark the two existing entries.",
       "Return to Lilly Roth for Innocence (#481), unlocked after Death and Rebirth.",
-      "Before entering The Canals, check remaining dialogue and verify in-game if Bannon is no longer present."
+      "If you already handed over the staff, check whether Sin still offers the topics. Do not mark them unless heard."
     ],
     "stop": null,
     "stopEN": null,
     "stopIds": [],
     "keyItems": [],
-    "sourceNote": "PoE Wiki ยืนยันว่า Lilly Roth: Innocence (#481) เปิดหลัง Death and Rebirth; #479–480 เป็นบทสนทนาต่างหัวข้อ จึงควรตรวจตามสถานะจริง ไม่ถือว่าฟังอัตโนมัติเมื่อส่ง Staff of Purity",
-    "sourceNoteEN": "PoE Wiki lists Lilly Roth: Innocence (#481) only AFTER Death and Rebirth. Sin #479 and #480 are distinct topics. Do not auto-mark them from turning in the Staff of Purity.",
+    "sourceNote": "ข้อมูลเควสต์และคู่มือ Steam ระบุให้ตรวจ Sin ก่อนส่งไม้เท้า ส่วน Wiki วาง Lilly: Innocence (#481) หลังจบเควสต์ ยังไม่ยืนยันว่าบท Sin หายถาวรหลังส่งใน 3.30",
+    "sourceNoteEN": "Quest data and the Steam guide put Sin’s topics before the hand-in; the Wiki lists Lilly: Innocence (#481) after the quest. A permanent miss after the hand-in has not been verified in 3.30.",
     "confidence": "historical-source-only",
     "postQuestReview": true
   },
@@ -338,8 +338,8 @@ guide.acts[10]=[
   {
     "id": "kitava-after",
     "place": "The Feeding Trough / Oriath Docks",
-    "heading": "หลังชนะ Kitava · ตรวจ Lilly และ Innocence",
-    "headingEN": "After Kitava · check Lilly and Innocence dialogues",
+    "heading": "หลังชนะ Kitava · ตรวจบทสนทนาที่ Oriath Docks",
+    "headingEN": "After Kitava · check Oriath Docks dialogue",
     "quest": "An End to Hunger",
     "dialogueIds": [
       482,
@@ -352,19 +352,19 @@ guide.acts[10]=[
     "actions": [
       "หลังจบ An End to Hunger / จัดการ Kitava ให้กลับตรวจ Lilly Roth: Kitava (#482) ที่เปิดหลังเควสต์",
       "ฟัง Innocence: Exile (#483) และ Sin (#484) เมื่อพบ Innocence ตามลำดับเนื้อเรื่อง",
-      "ก่อนเปลี่ยนไป Epilogue ตรวจ Checklist ทั้ง 4 Achievement กับยอดในเกมจริง; Karui Shores ไม่ได้อยู่ใน All Ears 484 ID ของคู่มือเก่า"
+      "ก่อนเดินทางไป Karui Shores ให้เช็ก Weylam: Kitava และ Sin: Innocence ด้วยถ้าหัวข้อขึ้น (ตามคู่มือ Steam) แล้วดูตัวนับในเกม อย่าใช้สองหัวข้อนี้ติ๊กแทนรายการของ Lilly หรือ Innocence"
     ],
     "actionsEN": [
       "After completing An End to Hunger and defeating Kitava, check Lilly Roth: Kitava (#482) in the post-quest state.",
       "Listen to Innocence: Exile (#483) and Sin (#484) when available during this concluding sequence.",
-      "Before moving to the Epilogue, compare all four achievement counters in the game. Karui Shores dialogues are not included in the historical 484-ID All Ears guide."
+      "Before sailing to Karui Shores, also check Weylam: Kitava and Sin: Innocence if offered (Steam guide), then check the in-game counter. Do not substitute those topics for the existing Lilly or Innocence entries."
     ],
     "stop": null,
     "stopEN": null,
     "stopIds": [],
     "keyItems": [],
-    "sourceNote": "Lilly Roth: Kitava (#482) เปิดหลัง An End to Hunger ส่วน Innocence #483–484 ต้องฟังแยกกันในช่วงท้ายเกม คู่มือ 2025 ไม่รวมบทสนทนา Karui Shores ในยอด 484 การติ๊กครบในเว็บไม่ได้รับรอง Steam Achievement",
-    "sourceNoteEN": "Lilly Roth: Kitava (#482) unlocks AFTER An End to Hunger. Innocence #483–484 are separate topics. The 2025 All Ears 484-count excludes Karui Shores; completing manual checkmarks does not certify the Steam achievement.",
+    "sourceNote": "Wiki กับคู่มือ Steam ระบุ NPC ที่นับช่วงท้ายไม่ตรงกัน จึงคงรายการเดิมและแนะนำให้ตรวจบทเพิ่มเติมถ้าขึ้น ยังไม่ได้ยืนยันว่าหัวข้อไหนทำให้ตัวนับเพิ่มใน 3.30 (484 รายการตามคู่มือเดิม)",
+    "sourceNoteEN": "The Wiki and Steam guide disagree about which NPCs count at the end. The original entries remain, with extra topics to check if offered. Which titles increment the 3.30 counter has not been verified (484 entries in the historical guide).",
     "confidence": "historical-source-only",
     "postQuestReview": true
   }

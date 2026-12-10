@@ -1085,13 +1085,14 @@ if(act==="9"&&phase.branchChoice){
      el("span",tr("รูปแบบ UI เป็นภาพประกอบ ไม่ใช่หลักฐานยืนยันเงื่อนไขเควสต์ใน 3.29","Mock interface only; not evidence that the quest works in 3.29.")));
    body.append(label);
    const figure=el("figure",undefined,"hubQuestFigure");
-   const img=el("img");img.src=v.asset;img.alt=v.alt;img.width=960;img.height=540;img.loading="lazy";img.decoding="async";
+   const assetUrl=phase.id==="chamber-staff"?v.asset+"?v=r12":v.asset;
+   const img=el("img");img.src=assetUrl;img.alt=v.alt;img.width=960;img.height=540;img.loading="lazy";img.decoding="async";
    figure.append(img,el("figcaption",tr("ตัวอย่างแนวคิดหน้า World / Quest (ปุ่ม U ตามค่าปกติ) · ","Concept World / Quest screen (U by default) · ")+gameName(v.title)));body.append(figure);
    const check=el("div",undefined,"hubVisualCheck");
    check.append(el("strong",tr("จุดที่ต้องตรวจในเกมจริง","What to verify in the actual game")),el("p",descEN()?(v.checkEN||"Verify the quest state and NPC dialogue in the live game. Switch guidance to Thai for the original detailed check."):v.check));
    body.append(check);
    const links=el("div",undefined,"hubVisualLinks");
-   const full=el("a",tr("เปิดภาพจำลองขนาดเต็ม","Open full-size illustration"));full.href=v.asset;full.target="_blank";full.rel="noopener noreferrer";
+   const full=el("a",tr("เปิดภาพจำลองขนาดเต็ม","Open full-size illustration"));full.href=assetUrl;full.target="_blank";full.rel="noopener noreferrer";
    const source=el("a",tr("ตรวจเงื่อนไขเควสต์จาก PoE Wiki","Verify quest details at PoE Wiki"));source.href=v.source;source.target="_blank";source.rel="noopener noreferrer";
    links.append(full,source);body.append(links);
    visual.append(body);box.append(visual);

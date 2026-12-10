@@ -594,7 +594,7 @@ assert(actTen.find(p=>p.id==='chamber-staff')?.loreIds.includes(123)&&actTen.fin
 assert(actTen.find(p=>p.id==='canals-tract')?.loreIds.includes(124),'Act10 Canals Cultist Tract must precede Kitava');
 assert(actTen.find(p=>p.id==='kitava-after')?.dialogueIds.includes(482),'Act10 Lilly after An End to Hunger not represented');
 const finalSource=fs.readFileSync(path.join(dir,'index.html'),'utf8');
-assert(finalSource.includes('src="./steam-act9.js"')&&finalSource.includes('src="./steam-act10.js"'),'Final Acts must load their historical source scripts');
+assert(finalSource.includes('src="./steam-act9.js"')&&finalSource.includes('src="./steam-act10.js?v=r12"'),'Final Acts must load their historical source scripts');
 const finalHub=fs.readFileSync(path.join(dir,'hub.js'),'utf8');
 assert(finalHub.includes('const toWarn=Number(act)>=7?')&&finalHub.includes('forwardRisks.filter(p=>(p.stopWaypointIds||[]).some(id=>!allWaypoints.has(id))')&&finalHub.includes('Number(act)===6&&["nessa-ships","beacon-flag"].includes(p.id)'),'Forward dropdown guards retain Act 7–10 and only guard relevant Act 5 Waypoint STOPs');
 assert(finalHub.includes('poe-act9-ruler-choice-v1')&&finalHub.includes('saveRulerChoice')&&finalHub.includes('dataset.rulerIntegrity="Tasuni"'),'Act9 ruler branch must be a separate per-character preference and carry warning');

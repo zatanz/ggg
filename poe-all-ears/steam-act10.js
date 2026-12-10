@@ -275,8 +275,8 @@ guide.acts[10]=[
   {
     "id": "bannon-sacrifice",
     "place": "Oriath Docks",
-    "heading": "ก่อนส่งไม้เท้าคุย Sin · หลังจบเควสต์คุย Lilly",
-    "headingEN": "Sin before handing in the staff · Lilly after the quest",
+    "heading": "คุย Sin ก่อนส่งไม้เท้า",
+    "headingEN": "Hear Sin before the staff hand-in",
     "quest": "Death and Rebirth",
     "dialogueIds": [
       479,
@@ -300,8 +300,8 @@ guide.acts[10]=[
     "stopEN": null,
     "stopIds": [],
     "keyItems": [],
-    "sourceNote": "ข้อมูลเควสต์และคู่มือ Steam ระบุให้ตรวจ Sin ก่อนส่งไม้เท้า ส่วน Wiki วาง Lilly: Innocence หลังจบเควสต์ ยังไม่ยืนยันว่าบท Sin หายถาวรหลังส่งใน 3.30",
-    "sourceNoteEN": "Quest data and the Steam guide put Sin’s topics before the hand-in; the Wiki lists Lilly: Innocence after the quest. A permanent miss after the hand-in has not been verified in 3.30.",
+    "sourceNote": "ข้อมูลเควสต์และคู่มือ Steam ระบุให้ตรวจ Sin ก่อนส่งไม้เท้า ส่วน Wiki วาง Lilly: Innocence (#481) หลังจบเควสต์ ยังไม่ยืนยันว่าบท Sin หายถาวรหลังส่งใน 3.30",
+    "sourceNoteEN": "Quest data and the Steam guide put Sin’s topics before the hand-in; the Wiki lists Lilly: Innocence (#481) after the quest. A permanent miss after the hand-in has not been verified in 3.30.",
     "confidence": "historical-source-only",
     "postQuestReview": true
   },

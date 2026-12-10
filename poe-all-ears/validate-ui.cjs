@@ -55,7 +55,8 @@ try{new vm.Script(hubSource,{filename:'hub.js'})}catch(e){errors.push('hub.js: '
 const index=fs.readFileSync(path.join(dir,'index.html'),'utf8');
 check(index.includes('href="./campaign.css"')&&fs.existsSync(path.join(dir,'campaign.css')),'guided campaign stylesheet must load');
 check(index.indexOf('src="./approved-guidance.js"')>=0&&index.indexOf('src="./approved-guidance.js"')<index.indexOf('src="./guide-descriptions.js"'),'approved copy must load before its route and item consumers');
-check(index.includes('src="./lore-data.js"')&&index.includes('src="./extra-data.js"')&&index.includes('src="./hub.js?v=r12"')&&index.includes('href="./hub.css"'),'unified hub dependencies not loaded');
+check(index.includes('src="./lore-data.js"')&&index.includes('src="./extra-data.js"')&&index.includes('src="./hub.js?v=r13-1"')&&index.includes('href="./hub.css"'),'unified hub dependencies not loaded');
+check(index.includes('href="./frontend-menu.css?v=r13-1"')&&fs.existsSync(path.join(dir,'frontend-menu.css')),'R13 menu stylesheet revision pin missing');
 for(const f of ['steam-act10.js','visit-plan.js'])check(index.includes('src="./'+f+'?v=r12"'),'revision pin missing: '+f);
 check(index.includes('window.POE_HUB_BRIDGE')&&index.includes('mark:function(id,done)'),'legacy progress bridge unavailable');
 check(index.includes('function referencePreviewActive()')&&index.includes('selectedPatch==="3.30"&&historicalReferencePreview'),'3.30 historical reference preview must be strictly scoped to the selected current patch');

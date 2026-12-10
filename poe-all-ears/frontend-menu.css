@@ -1,0 +1,52 @@
+/* R12 frontend candidate: center action labels inside their complete button
+   frames, not inside the space remaining after an ornament. Prompts and prose
+   deliberately retain their established leading edge. */
+.companionApp #hubSettings .vdMenuActions #hubNav > button {
+  display:grid;
+  place-items:center;
+  text-align:center;
+  padding-inline:14px;
+  line-height:1.45;
+  white-space:normal;
+  min-width:0;
+  overflow-wrap:break-word;
+}
+.companionApp #hubSettings :is(#addChar,#hubManage .ctrls button) {
+  text-align:center;
+  line-height:1.45;
+  white-space:normal;
+  overflow-wrap:break-word;
+  min-width:0;
+}
+.companionApp #hubSettings .hubLanguageChoices {
+  grid-template-columns:minmax(0,1fr);
+}
+.companionApp #hubSettings .hubLanguageChoice select {
+  padding-inline:16px;
+  text-align:center;
+  text-align-last:center;
+  min-height:44px;
+}
+/* A slightly taller line box is needed for Thai combining marks and for the
+   internal platform fonts used by the Act field. Preserve its symmetric inset. */
+.companionApp .vdScopePicker .hubCampaignField .vdScopeField > .vdScopeValue {
+  line-height:1.55;
+}
+/* The reference's left rail is a list of named stops, not a row of
+   pill buttons. Keep its labels on a common leading edge. */
+.companionApp .vdRouteJournal button > .vdRouteTitle {
+  text-align:start;
+  text-wrap:wrap;
+}
+@media (min-width:1200px) and (max-width:1279px) {
+  /* At the header's typography breakpoint the longer badge briefly
+     outgrows its inset. Full wording remains in the field label/help. */
+  .companionApp .vdPatchCompact .vdPatchVerbose {display:none;}
+  .companionApp .vdPatchCompact .vdPatchVersion {display:inline;}
+}
+
+/* Restore the native keyboard picker for Act selection. The visible label
+   and decorative chevron stay in the framed overlay with no pointer events. */
+.companionApp .vdScopePicker .vdScopeField #hubCampaignAct {
+  appearance:auto;
+}

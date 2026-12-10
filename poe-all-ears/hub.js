@@ -298,7 +298,7 @@ function reportDraft(type,id,act,phase){
 function reportLink(type,id,act,phase){
  const link=el("a",tr("รายงานข้อมูลผิด (ต้องเข้าสู่ระบบ GitHub)","Report an issue (GitHub login required)"),"hubReport");
  const url=new URL("https://github.com/zatanz/ggg/issues/new");
- url.searchParams.set("title","[PoE All Ears R11] "+type+" "+(id??phase));
+ url.searchParams.set("title","[PoE All Ears R12] "+type+" "+(id??phase));
  url.searchParams.set("body",reportDraft(type,id,act,phase));
  link.href=url.toString();link.target="_blank";link.rel="noopener noreferrer";return link;
 }
@@ -823,6 +823,7 @@ function actSteamGuide(act){
   const visitSources=phase.visitSourceCheck?[["Steam 3.30",steam],["PoE Wiki",wiki+"#Act_7"]]:
     phase.banditSourceCheck?[["Steam 3.30",steam],["Player reports",steam+"#comments"],["PoE Wiki",wiki+"#Act_2"]]:
     phase.braceletSourceCheck?[["PoE Wiki",wiki+"#Act_3"]]:
+    phase.act10TimingSource?[["Steam 3.30",steam],["PoE Wiki",wiki+"#Act_10"],["PoEDB",phase.act10TimingSource==="chamber-staff"?"https://poedb.tw/us/Death_and_Rebirth":"https://poedb.tw/us/An_End_to_Hunger"]]:
     phase.act10SourceCheck?[["Steam 3.30",steam],["PoE Wiki",wiki+"#Act_10"],["PoEDB", "https://poedb.tw/us/Act_10"]]:[];
   if(visitSources.length){
    const sources=el("p");

@@ -49,6 +49,8 @@ const notes={
   },
   10:{
     "safe-passage-docks":["หลังช่วย Bannon ฟัง Lilly: Tsoatha และ The Teardrop ที่ Oriath Docks ให้ครบ (All Ears #471/#472) การหาและส่งไอเท็มเป็นเควสต์เสริมคนละรายการ","After rescuing Bannon, hear Lilly’s Tsoatha and The Teardrop topics at Oriath Docks (All Ears #471/#472). Retrieving and handing in the item is a separate side quest."],
+    "chamber-staff":["ก่อนส่งไม้เท้าให้ Bannon ให้ฟัง Sin: Kitava และ Bannon (#479–480) ก่อน ส่วน Lilly: Innocence (#481) ให้ฟังหลังจบ Death and Rebirth","Hear Sin: Kitava and Bannon (#479–480) before giving Bannon the staff. Hear Lilly: Innocence (#481) after Death and Rebirth."],
+    "kitava-after":["ก่อนออกไป Karui Shores ลองคุย Weylam: Kitava และ Sin: Innocence ด้วยถ้าหัวข้อขึ้น ยังไม่ยืนยันว่าบทไหนเพิ่มตัวนับใน 3.30","Before sailing to Karui Shores, also check Weylam: Kitava and Sin: Innocence if offered. Which topics count in 3.30 is unverified."],
     "reliquary-teardrop":["เควสต์เสริม No Loose Ends · เก็บ The Teardrop และเปิด Waypoint ที่ The Reliquary แล้วส่ง Lilly ตามขั้นตอนเดิม ไม่ต้องติ๊กบทพูดซ้ำ","No Loose Ends side quest · Pick up The Teardrop and activate the Reliquary Waypoint, then return to Lilly as shown below. Do not mark the dialogue twice."],
     "ossuary-elixir":["เควสต์เสริม No Loose Ends · เก็บ Elixir of Allure ใน The Ossuary แล้วส่ง Weylam ตามเดิม ไม่ใช่จุดฟังบทพูด All Ears","No Loose Ends side quest · Collect the Elixir of Allure in the Ossuary and return it to Weylam as before. This is not an All Ears dialogue checkpoint."],
     "vilenta-controls":["เควสต์เสริม No Loose Ends · เปิด Waypoint ที่ The Control Blocks ฆ่า Vilenta แล้วกลับรับ Book of Skill จาก Lani ตามเดิม","No Loose Ends side quest · Activate the Control Blocks Waypoint, defeat Vilenta and collect the Book of Skill from Lani as before."],
@@ -62,7 +64,8 @@ for(const [act, list] of Object.entries(notes)){
     if(+act===7&&["ashen-greust","northern-memorial"].includes(id))stage.visitSourceCheck=true;
     if(+act===3&&id==="bracelet")stage.braceletSourceCheck=true;
     if(+act===10&&id==="safe-passage-docks")stage.act10SourceCheck=true;
-    if(+act===10&&id!=="safe-passage-docks")stage.visitSideQuest=true;
+    if(+act===10&&["reliquary-teardrop","ossuary-elixir","vilenta-controls"].includes(id))stage.visitSideQuest=true;
+    if(+act===10&&["chamber-staff","kitava-after"].includes(id))stage.act10TimingSource=id;
     if(+act===2&&["bandits-before-seal","bandit-decisions"].includes(id))stage.banditSourceCheck=true;
   }
 }
